@@ -197,8 +197,8 @@ class StickDirector(val density: Float, var screenW: Int) {
     var auto = true
 
     private val sp get() = 46f * density           // التباعد المريح بين الشخصيات
-    private val SCENE_COUNT = 25                   // 0..24: كل المشاهد بما فيها القتال
-    private val SCENE_SOFT = 25                    // بلا القتال: 12..14 تُستثنى داخل startScene
+    private val SCENE_COUNT = 28                   // 0..27: كل المشاهد بما فيها القتال
+    private val SCENE_SOFT = 28                    // بلا القتال: 12..14 تُستثنى داخل startScene
     private val cx get() = screenW / 2f
     private fun lo() = screenW * 0.1f
     private fun hi() = screenW * 0.9f
@@ -292,6 +292,9 @@ class StickDirector(val density: Float, var screenW: Int) {
             22 -> sceneDiamond(sh)
             23 -> sceneParade(sh)
             24 -> sceneRollOff(sh)
+            25 -> sceneLibrary(sh)
+            26 -> sceneCharge(sh)
+            27 -> sceneWave(sh)
             else -> sceneConga(sh)
         }
     }
@@ -868,9 +871,9 @@ class StickDirector(val density: Float, var screenW: Int) {
         watchers.forEachIndexed { i, o -> o.go(spots[i]); o.face(cx); o.sync("dm", 5) }
         a.wait(0.25f)
         a.play(SAnim.TOSS, 0.85f, SEmote.NONE, SProp.DIAMOND)
-        a.play(SAnim.IDLE, 0.65f, SEmote.NONE, SProp.NONE)
+        a.play(SAnim.IDLE, 0.85f, SEmote.NONE, SProp.NONE)
         a.play(SAnim.CATCH, 0.9f, SEmote.NONE, SProp.DIAMOND)
-        b.wait(0.95f)
+        b.wait(1.05f)
         b.play(SAnim.CATCH, 0.9f, SEmote.NONE, SProp.DIAMOND)
         b.play(SAnim.TOSS, 0.85f, SEmote.NONE, SProp.DIAMOND)
         b.play(SAnim.IDLE, 0.6f, SEmote.NONE, SProp.NONE)
@@ -916,6 +919,63 @@ class StickDirector(val density: Float, var screenW: Int) {
         judges.forEach { it.play(SAnim.CHEER, 2.4f) }
     }
 
+    // ───── مشاهد المكتبة والتأثيرات: حركات من الـ150 مع مؤثرات بصرية قوية ─────
+
+    /** عرض المكتبة: خمس لقطات من الـ150 يؤديها الجميع معاً، وبين كل لقطة وميض ودوامة. */
+    private fun sceneLibrary(sh: List<StickActor>) {
+        val spots = gatherSpots(5)
+        sh.forEachIndexed { i, a -> a.go(spots[i]); a.face(hi()); a.sync("lb0", 5) }
+        val picks = listOf(0, 27, 58, 89, 120)
+        for ((r, idx) in picks.withIndex()) {
+            val anim = SAnim.values()[SAnim.M001.ordinal + idx]
+            sh.forEach { it.play(anim, 1.5f) }
+            sh.forEach { it.sync("lb${r + 1}", 5) }
+            sh[0].call { fx.swirl(cx, chest(), gold, 1.25f); fx.screenFlash(0.05f, 0.12f, gold) }
+        }
+        sh.forEach { it.play(SAnim.CHEER, 1.8f) }
+        sh[0].call { fx.burst(cx, chest(), gold, 1.3f) }
+    }
+
+    /** اصطدام طاقتين: كل واحد يشتعل هالة، ثم تصطدم الحركتان بحلقة صدمة وتباطؤ. */
+    private fun sceneCharge(sh: List<StickActor>) {
+        val a = sh[0]; val b = sh[1]
+        val ax = cx - 80f * density; val bx = cx + 80f * density
+        a.go(ax); b.go(bx); a.face(bx); b.face(ax)
+        a.sync("ch", 5); b.sync("ch", 5)
+        val crowd = sh.drop(2)
+        crowd.forEachIndexed { i, o -> o.go(cx + (if (i % 2 == 0) -1 else 1) * (150f + 30f * i) * density); o.face(cx); o.sync("ch", 5) }
+        a.call { fx.aura(a.x, cyan, 1.8f); fx.swirl(a.x, chest(), cyan, 1.1f) }
+        b.call { fx.aura(b.x, gold, 1.8f); fx.swirl(b.x, chest(), gold, 1.1f) }
+        a.sync("ch2", 2); b.sync("ch2", 2)
+        a.play(SAnim.M114, 1.2f); b.play(SAnim.M107, 1.2f)
+        a.wait(0.9f)
+        a.call {
+            fx.shockwave(cx, chest(), 1.5f, Color.WHITE); fx.burst(cx, chest(), gold, 1.3f)
+            fx.screenFlash(0.16f, 0.3f, Color.WHITE); hit(11f, 0.12f); slowmo(0.8f, 0.3f)
+        }
+        b.wait(0.9f)
+        val win = if (Random.nextBoolean()) a else b
+        val lose = if (win === a) b else a
+        win.play(SAnim.VICTORY, 2.2f)
+        lose.play(SAnim.FLYBACK, 1.4f); lose.play(SAnim.SHRUG, 1.2f)
+        crowd.forEach { it.wait(1.6f); it.play(SAnim.CLAP, 2.2f) }
+        crowd.forEach { it.play(SAnim.CHEER, 2.2f) }
+    }
+
+    /** موجة حركات: كل واحد يؤدي حركة مختلفة من المكتبة واحدة بعد الأخرى، مع شرار في موقعه. */
+    private fun sceneWave(sh: List<StickActor>) {
+        val spots = gatherSpots(5)
+        sh.forEachIndexed { i, a -> a.go(spots[i]); a.face(hi()); a.sync("wv", 5) }
+        sh.forEachIndexed { i, a ->
+            a.wait(i * 0.35f)
+            a.play(SAnim.values()[SAnim.M001.ordinal + (i * 29) % StickMoves.COUNT], 1.3f)
+            a.call { fx.dustCloud(a.x, 0.5f, a.color.argb) }
+            if (i % 2 == 0) a.call { fx.burst(a.x, chest(), a.color.argb, 0.9f) }
+        }
+        sh.forEach { it.sync("wv2", 5) }
+        sh[0].call { fx.shockwave(cx, chest(), 1.2f, gold) }
+    }
+
     // ───── تفاعل المستخدم ─────
     private val gestures = listOf(
         SAnim.WAVE to SEmote.NONE, SAnim.THUMBS to SEmote.CHECK, SAnim.HEART to SEmote.HEART,
@@ -926,15 +986,15 @@ class StickDirector(val density: Float, var screenW: Int) {
         SAnim.TUG to SEmote.NONE, SAnim.STRUT to SEmote.NONE, SAnim.CATCH to SEmote.NONE,
         SAnim.STOMP to SEmote.NONE, SAnim.ROLL to SEmote.NONE, SAnim.TOSS to SEmote.NONE,
         SAnim.DUCK to SEmote.NONE, SAnim.MARCH to SEmote.NONE, SAnim.STRETCH to SEmote.NONE
-    )
+    ) + (0 until StickMoves.COUNT).map { SAnim.values()[SAnim.M001.ordinal + it] to SEmote.NONE }
 
-    /** إيماءات كل طباع: هوية الشخصية تظهر حتى في نقرة عابرة. */
+    /** إيماءات كل طباع: هوية الشخصية تظهر حتى في نقرة عابرة، ومن مكتبة الـ150 ما يناسبها. */
     private val personaGestures: Map<SPersona, List<Pair<SAnim, SEmote>>> = mapOf(
-        SPersona.BRAVE to listOf(SAnim.FLEX to SEmote.STAR, SAnim.SALUTE to SEmote.NONE, SAnim.BECKON to SEmote.EXCL, SAnim.VICTORY to SEmote.STAR, SAnim.STOMP to SEmote.NONE),
-        SPersona.SHY to listOf(SAnim.WAVE to SEmote.NONE, SAnim.BOW to SEmote.NONE, SAnim.POINT to SEmote.QUEST, SAnim.TIRED to SEmote.NONE, SAnim.DUCK to SEmote.NONE),
-        SPersona.JOVIAL to listOf(SAnim.DANCE to SEmote.NOTE, SAnim.LAUGH to SEmote.NONE, SAnim.CHEER to SEmote.STAR, SAnim.KISS to SEmote.HEART, SAnim.MARCH to SEmote.NONE, SAnim.ROLL to SEmote.NONE),
-        SPersona.COOL to listOf(SAnim.PEACE to SEmote.SPARK, SAnim.SALUTE to SEmote.NONE, SAnim.THUMBS to SEmote.CHECK, SAnim.BOW to SEmote.NONE, SAnim.STRETCH to SEmote.NONE, SAnim.TOSS to SEmote.NONE),
-        SPersona.GRUMPY to listOf(SAnim.SHRUG to SEmote.QUEST, SAnim.FACEPALM to SEmote.NONE, SAnim.TENSE to SEmote.NONE, SAnim.STOP to SEmote.EXCL)
+        SPersona.BRAVE to listOf(SAnim.FLEX to SEmote.STAR, SAnim.SALUTE to SEmote.NONE, SAnim.BECKON to SEmote.EXCL, SAnim.VICTORY to SEmote.STAR, SAnim.STOMP to SEmote.NONE, SAnim.M012 to SEmote.NONE, SAnim.M114 to SEmote.NONE),
+        SPersona.SHY to listOf(SAnim.WAVE to SEmote.NONE, SAnim.BOW to SEmote.NONE, SAnim.POINT to SEmote.QUEST, SAnim.TIRED to SEmote.NONE, SAnim.DUCK to SEmote.NONE, SAnim.M061 to SEmote.NONE, SAnim.M058 to SEmote.NONE),
+        SPersona.JOVIAL to listOf(SAnim.DANCE to SEmote.NOTE, SAnim.LAUGH to SEmote.NONE, SAnim.CHEER to SEmote.STAR, SAnim.KISS to SEmote.HEART, SAnim.MARCH to SEmote.NONE, SAnim.ROLL to SEmote.NONE, SAnim.M025 to SEmote.NONE, SAnim.M035 to SEmote.NONE),
+        SPersona.COOL to listOf(SAnim.PEACE to SEmote.SPARK, SAnim.SALUTE to SEmote.NONE, SAnim.THUMBS to SEmote.CHECK, SAnim.BOW to SEmote.NONE, SAnim.STRETCH to SEmote.NONE, SAnim.TOSS to SEmote.NONE, SAnim.M081 to SEmote.NONE, SAnim.M122 to SEmote.NONE),
+        SPersona.GRUMPY to listOf(SAnim.SHRUG to SEmote.QUEST, SAnim.FACEPALM to SEmote.NONE, SAnim.TENSE to SEmote.NONE, SAnim.STOP to SEmote.EXCL, SAnim.M052 to SEmote.NONE, SAnim.M055 to SEmote.NONE)
     )
 
     /** نقرة على شخصية: تحيّيك بإشارة موجّهة إليك بحسب طباعه، وجار يلتفت إليها. */
@@ -943,6 +1003,13 @@ class StickDirector(val density: Float, var screenW: Int) {
         val a = actors[i]
         val (g, e) = (personaGestures[a.persona] ?: gestures).random()
         a.play(g, 2.4f, e)
+        val lib = g.ordinal - SAnim.M001.ordinal
+        when {
+            lib >= 0 && lib % 5 == 4 -> fx.swirl(a.x, chest(), a.color.argb, 1.1f)
+            lib >= 0 && lib % 5 == 3 -> { fx.dustCloud(a.x, 0.9f); fx.shockwave(a.x, chest(), 0.7f, a.color.argb) }
+            lib >= 0 -> fx.dustCloud(a.x, 0.45f, a.color.argb)
+            else -> fx.dustCloud(a.x, 0.35f)
+        }
         val nb = actors.filter { it !== a }.minByOrNull { abs(it.x - a.x) }!!
         nb.face(a.x); nb.wait(0.3f); nb.play(if (Random.nextBoolean()) SAnim.CLAP else SAnim.POINT, 1.8f, SEmote.EXCL)
     }
@@ -955,6 +1022,7 @@ class StickDirector(val density: Float, var screenW: Int) {
         order.forEachIndexed { k, a -> a.go(spots[k], run = true); a.face(cx); a.sync("dt", 5) }
         actors.forEach { it.play(SAnim.CHEER, 2.8f, SEmote.STAR) }
         actors.forEachIndexed { k, a -> a.play(if (k % 2 == 0) SAnim.JUMP else SAnim.DANCE, 1.6f, SEmote.HEART) }
+        fx.burst(cx, chest(), gold, 1.2f); fx.screenFlash(0.08f, 0.3f, gold)
     }
 
     fun onPickUp(i: Int) {

@@ -22,7 +22,38 @@ enum class SAnim(val front: Boolean = false, val loop: Boolean = true, val snapp
     CROUCH, VAULT(false, false, true), TUG, CATCH(false, false), STRUT,
     // ── دفعة جديدة: تحدٍّ ودحرجة ورمية ومسيرة وتمدّد وانحناء ──
     STOMP(false, false, true), ROLL(false, false, true), TOSS(false, false, true),
-    DUCK(false, false, true), MARCH, STRETCH
+    DUCK(false, false, true), MARCH, STRETCH,
+    // ── مكتبة 150 حركة: 30 إيماءة ذراع × 5 وقفات (المنطق في StickMoves.kt) ──
+    M001(false, false, true), M002(false, false, true), M003(false, false, true), M004(false, false, true), M005(false, false, true),
+    M006(false, false, true), M007(false, false, true), M008(false, false, true), M009(false, false, true), M010(false, false, true),
+    M011(false, false, true), M012(false, false, true), M013(false, false, true), M014(false, false, true), M015(false, false, true),
+    M016(false, false, true), M017(false, false, true), M018(false, false, true), M019(false, false, true), M020(false, false, true),
+    M021(false, false, true), M022(false, false, true), M023(false, false, true), M024(false, false, true), M025(false, false, true),
+    M026(false, false, true), M027(false, false, true), M028(false, false, true), M029(false, false, true), M030(false, false, true),
+    M031(false, false, true), M032(false, false, true), M033(false, false, true), M034(false, false, true), M035(false, false, true),
+    M036(false, false, true), M037(false, false, true), M038(false, false, true), M039(false, false, true), M040(false, false, true),
+    M041(false, false, true), M042(false, false, true), M043(false, false, true), M044(false, false, true), M045(false, false, true),
+    M046(false, false, true), M047(false, false, true), M048(false, false, true), M049(false, false, true), M050(false, false, true),
+    M051(false, false, true), M052(false, false, true), M053(false, false, true), M054(false, false, true), M055(false, false, true),
+    M056(false, false, true), M057(false, false, true), M058(false, false, true), M059(false, false, true), M060(false, false, true),
+    M061(false, false, true), M062(false, false, true), M063(false, false, true), M064(false, false, true), M065(false, false, true),
+    M066(false, false, true), M067(false, false, true), M068(false, false, true), M069(false, false, true), M070(false, false, true),
+    M071(false, false, true), M072(false, false, true), M073(false, false, true), M074(false, false, true), M075(false, false, true),
+    M076(false, false, true), M077(false, false, true), M078(false, false, true), M079(false, false, true), M080(false, false, true),
+    M081(false, false, true), M082(false, false, true), M083(false, false, true), M084(false, false, true), M085(false, false, true),
+    M086(false, false, true), M087(false, false, true), M088(false, false, true), M089(false, false, true), M090(false, false, true),
+    M091(false, false, true), M092(false, false, true), M093(false, false, true), M094(false, false, true), M095(false, false, true),
+    M096(false, false, true), M097(false, false, true), M098(false, false, true), M099(false, false, true), M100(false, false, true),
+    M101(false, false, true), M102(false, false, true), M103(false, false, true), M104(false, false, true), M105(false, false, true),
+    M106(false, false, true), M107(false, false, true), M108(false, false, true), M109(false, false, true), M110(false, false, true),
+    M111(false, false, true), M112(false, false, true), M113(false, false, true), M114(false, false, true), M115(false, false, true),
+    M116(false, false, true), M117(false, false, true), M118(false, false, true), M119(false, false, true), M120(false, false, true),
+    M121(false, false, true), M122(false, false, true), M123(false, false, true), M124(false, false, true), M125(false, false, true),
+    M126(false, false, true), M127(false, false, true), M128(false, false, true), M129(false, false, true), M130(false, false, true),
+    M131(false, false, true), M132(false, false, true), M133(false, false, true), M134(false, false, true), M135(false, false, true),
+    M136(false, false, true), M137(false, false, true), M138(false, false, true), M139(false, false, true), M140(false, false, true),
+    M141(false, false, true), M142(false, false, true), M143(false, false, true), M144(false, false, true), M145(false, false, true),
+    M146(false, false, true), M147(false, false, true), M148(false, false, true), M149(false, false, true), M150(false, false, true)
 }
 
 object StickAnims {
@@ -34,6 +65,10 @@ object StickAnims {
     fun apply(a: SAnim, t: Float, p: SPose) {
         p.reset()
         p.front = a.front
+        if (a.ordinal >= SAnim.M001.ordinal) {
+            StickMoves.apply(a.ordinal - SAnim.M001.ordinal, t, p)
+            return
+        }
         when (a) {
             SAnim.IDLE -> {
                 val b = w(t, 0.5f)
@@ -443,6 +478,7 @@ object StickAnims {
                 p.lean = 8f * b; p.head = -4f * b; p.dx = 1.2f * b
                 p.nHa = 5f; p.fHa = -5f; p.lift = 1.2f + max(0f, b)
             }
+            else -> {} // مكتبة الحركات تُحسب قبل when
         }
     }
 

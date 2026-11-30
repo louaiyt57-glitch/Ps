@@ -145,7 +145,7 @@ class StickGroupService : Service(), StickView.Listener {
     private fun buildFx() {
         fxView?.let { try { wm.removeView(it) } catch (_: Exception) {} }
         fxView = null
-        val fv = FxView(this, dir.fx, screenW, (310f * density).toInt(), 272f * density)
+        val fv = FxView(this, dir.fx, screenW, screenH, baseY)
         fxParams = WindowManager.LayoutParams(
             fv.w, fv.h,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
@@ -215,9 +215,9 @@ class StickGroupService : Service(), StickView.Listener {
             }
             lastOy = oy
             fxView?.let { fv ->
-                val fy = (baseY - fv.groundY).roundToInt() + oy
-                if (fxParams.y != fy || fxParams.x != ox) {
-                    fxParams.x = ox; fxParams.y = fy
+                fv.groundY = baseY   // الأرضية تتحرك بالسحب: المؤثرات تتبعها
+                if (fxParams.y != oy || fxParams.x != ox) {
+                    fxParams.x = ox; fxParams.y = oy
                     try { wm.updateViewLayout(fv, fxParams) } catch (_: Exception) {}
                 }
                 if (dir.fx.active) fv.invalidate()

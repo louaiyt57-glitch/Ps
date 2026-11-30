@@ -1,6 +1,7 @@
 package com.pixelpet.app
 
 import kotlin.math.abs
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -15,7 +16,7 @@ class StickSceneTest {
         val d = StickDirector(density = 2f, screenW = 1080)
         d.auto = false
         val dt = 1f / 60f
-        for (k in 0 until 25) {
+        for (k in 0 until 28) {
             d.playScene(k)
             var t = 0f
             while (d.actors.any { it.busy } && t < 90f) { d.update(dt); t += dt }
@@ -44,5 +45,23 @@ class StickSceneTest {
         assertTrue("الشقلبة الأمامية لم تكمل 360: rot=${p.rot}", abs(p.rot - 360f) < 0.01f)
         StickAnims.apply(SAnim.BACKFLIP, 5f, p)
         assertTrue("الشقلبة الخلفية لم تكمل 360: rot=${p.rot}", abs(p.rot + 360f) < 0.01f)
+    }
+
+    @Test
+    fun libraryHas150SolvableDistinctMoves() {
+        val p = SPose()
+        val xy = FloatArray(2 * StickSolve.N)
+        val seen = HashSet<String>()
+        for (i in 0 until StickMoves.COUNT) {
+            val anim = SAnim.values()[SAnim.M001.ordinal + i]
+            for (t in floatArrayOf(0.25f, 0.55f, 0.9f)) {
+                StickAnims.apply(anim, t, p)
+                StickSolve.solve(p, xy)
+                for (v in xy) assertTrue("${StickMoves.name(i)}: قيمة غير منتهية", v.isFinite())
+            }
+            StickAnims.apply(anim, 0.55f, p)
+            seen.add(listOf(p.nSa, p.nEb, p.nHa, p.nKb, p.rot).joinToString(",") { it.toString() })
+        }
+        assertEquals("مكتبة الحركات فيها حركة مكررة", 150, seen.size)
     }
 }
