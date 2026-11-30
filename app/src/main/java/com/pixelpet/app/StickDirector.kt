@@ -57,7 +57,14 @@ class StickActor(val id: Int, val color: SColor) {
     fun clear() { queue.clear(); cur = null; weapon = SProp.NONE; dashTo = Float.NaN; prop = SProp.NONE; block = 0; emote = SEmote.NONE }
     fun add(s: Step) { queue.add(s) }
 
-    fun switchTo(a: SAnim) { if (a != anim) { anim = a; animT = 0f } }
+    fun switchTo(a: SAnim) {
+        if (a != anim) {
+            anim = a; animT = 0f
+            // دوران كامل (شقلبة) عاد إلى زاويه الأصلي: صفّره كي لا يلفّ الجسم عكسياً عند الحركة التالية
+            val turns = kotlin.math.round(ch[10] / 360f)
+            if (turns != 0f && abs(ch[10] - 360f * turns) < 3f) { ch[10] = 0f; chV[10] = 0f }
+        }
+    }
     /** الرموز فوق الرأس ملغاة: المعنى يُفهم من حركة الجسم فقط. */
     fun showEmote(e: SEmote, dur: Float) { }
 
@@ -190,8 +197,8 @@ class StickDirector(val density: Float, var screenW: Int) {
     var auto = true
 
     private val sp get() = 46f * density           // التباعد المريح بين الشخصيات
-    private val SCENE_COUNT = 22                   // 0..21: كل المشاهد بما فيها القتال
-    private val SCENE_SOFT = 19                    // 0..18: بلا القتال (12..14 تُستثنى)
+    private val SCENE_COUNT = 25                   // 0..24: كل المشاهد بما فيها القتال
+    private val SCENE_SOFT = 25                    // بلا القتال: 12..14 تُستثنى داخل startScene
     private val cx get() = screenW / 2f
     private fun lo() = screenW * 0.1f
     private fun hi() = screenW * 0.9f
@@ -282,6 +289,9 @@ class StickDirector(val density: Float, var screenW: Int) {
             19 -> sceneLeapfrog(sh)
             20 -> sceneRescue(sh)
             21 -> sceneStrut(sh)
+            22 -> sceneDiamond(sh)
+            23 -> sceneParade(sh)
+            24 -> sceneRollOff(sh)
             else -> sceneConga(sh)
         }
     }
@@ -567,7 +577,8 @@ class StickDirector(val density: Float, var screenW: Int) {
         val far = if (runner.x < cx) hi() else lo()
         tagger.face(runner.x); tagger.play(SAnim.POINT, 0.9f, SEmote.EXCL)
         runner.play(SAnim.SCARED, 0.9f, SEmote.SWEAT)
-        runner.go(far, run = true); tagger.go(far, run = true)
+        runner.go(far, run = true)
+        tagger.go(far - (if (far > cx) 1f else -1f) * 46f * density, run = true)
         tagger.play(SAnim.JUMP, 0.8f, SEmote.ANGER)
         runner.play(SAnim.LAUGH, 1.8f)
         for (o in sh.drop(2)) { o.face(runner.x); o.play(SAnim.LAUGH, 3.5f, SEmote.NONE) }
@@ -612,7 +623,12 @@ class StickDirector(val density: Float, var screenW: Int) {
         val seer = sh[0]
         seer.play(SAnim.POINT, 1.0f, SEmote.EXCL)
         for (o in sh.drop(1)) { o.play(SAnim.SCARED, 1.4f, SEmote.EXCL) }
-        for (o in sh) { val dir = if (o.x < cx) lo() else hi(); o.go(dir + (o.id - 2) * 6f, run = true) }
+        for (o in sh) {
+            val left = o.x < cx
+            val edge = if (left) lo() else hi()
+            val inward = if (left) 1f else -1f
+            o.go(edge + inward * (10f + o.id * 26f) * density, run = true)
+        }
         sh.forEach { it.play(SAnim.SCARED, 0.8f, SEmote.SWEAT) }
         sh.forEach { it.play(SAnim.LAUGH, 2.2f) }
     }
@@ -647,12 +663,13 @@ class StickDirector(val density: Float, var screenW: Int) {
         val left = sh[0].x > cx
         val xs = if (left) lo() else hi()
         val xe = if (left) hi() else lo()
+        val inward = if (xs < cx) 1f else -1f
         sh.forEachIndexed { i, a ->
-            a.go(xs - (if (left) -1 else 1) * i * 0f); a.face(xe)
+            a.go(xs + inward * i * 34f * density); a.face(xe)
         }
         sh.forEachIndexed { i, a ->
             a.wait(i * 0.45f)
-            a.go(xe, run = false)
+            a.go(xe - inward * i * 34f * density, run = false)
             a.play(SAnim.DANCE, 1.6f, if (i == 0) SEmote.NOTE else SEmote.NONE)
         }
     }
@@ -838,6 +855,67 @@ class StickDirector(val density: Float, var screenW: Int) {
         crowd.forEach { it.play(SAnim.CLAP, 1.2f) }
     }
 
+    // ───── مشاهد الدفعة الجديدة: تبادل ومسيرة ودحرجة، كلها بلا رموز ولا كلام ─────
+
+    /** تبادل الماسة: رمية عالية والتقاط ثم رمية معاكسة، والجمهور يصفق. */
+    private fun sceneDiamond(sh: List<StickActor>) {
+        val a = sh[0]; val b = sh[1]
+        val ax = cx - 62f * density; val bx = cx + 62f * density
+        a.go(ax); b.go(bx); a.face(bx); b.face(ax)
+        a.sync("dm", 5); b.sync("dm", 5)
+        val watchers = sh.drop(2)
+        val spots = listOf(lo() + 14f * density, hi() - 14f * density, cx - 150f * density)
+        watchers.forEachIndexed { i, o -> o.go(spots[i]); o.face(cx); o.sync("dm", 5) }
+        a.wait(0.25f)
+        a.play(SAnim.TOSS, 0.85f, SEmote.NONE, SProp.DIAMOND)
+        a.play(SAnim.IDLE, 0.65f, SEmote.NONE, SProp.NONE)
+        a.play(SAnim.CATCH, 0.9f, SEmote.NONE, SProp.DIAMOND)
+        b.wait(0.95f)
+        b.play(SAnim.CATCH, 0.9f, SEmote.NONE, SProp.DIAMOND)
+        b.play(SAnim.TOSS, 0.85f, SEmote.NONE, SProp.DIAMOND)
+        b.play(SAnim.IDLE, 0.6f, SEmote.NONE, SProp.NONE)
+        a.play(SAnim.CHEER, 1.5f, SEmote.NONE, SProp.DIAMOND)
+        a.play(SAnim.BOW, 1.2f, SEmote.NONE, SProp.NONE)
+        b.play(SAnim.CHEER, 1.5f); b.play(SAnim.CLAP, 1.2f)
+        watchers.forEach { it.wait(2.4f); it.play(SAnim.CLAP, 2.9f) }
+    }
+
+    /** عرض المسيرة: القائد يحمل العلم في الصف والكل يسير في مكانه ثم يحيّي القائد ويهتف الصف. */
+    private fun sceneParade(sh: List<StickActor>) {
+        val leader = sh[0]
+        val squad = sh.drop(1)
+        val spots = gatherSpots(5)
+        sh.forEachIndexed { i, a -> a.go(spots[i]); a.face(hi()); a.sync("pr", 5) }
+        leader.play(SAnim.MARCH, 4.2f, SEmote.NONE, SProp.FLAG)
+        squad.forEach { it.play(SAnim.MARCH, 4.2f) }
+        leader.play(SAnim.SALUTE, 1.4f, SEmote.NONE, SProp.NONE)
+        squad.forEach { it.play(SAnim.CHEER, 1.4f) }
+        leader.play(SAnim.STRUT, 2.2f)
+        squad.forEach { it.play(SAnim.CLAP, 2.2f) }
+    }
+
+    /** تحدي الدحرجة: تمدّد ثم شقلبتان أمام الحكام، والفائز يدقّ الأرض منتصراً. */
+    private fun sceneRollOff(sh: List<StickActor>) {
+        val a = sh[0]; val b = sh[1]
+        val ax = cx - 58f * density; val bx = cx + 58f * density
+        a.go(ax); b.go(bx); a.face(bx); b.face(ax)
+        a.sync("ro", 5); b.sync("ro", 5)
+        val judges = sh.drop(2)
+        val jx = listOf(cx - 132f * density, cx + 132f * density, cx + 200f * density)
+        judges.forEachIndexed { i, o -> o.go(jx[i]); o.face(cx); o.sync("ro", 5) }
+        a.play(SAnim.STRETCH, 1.6f); b.play(SAnim.STRETCH, 1.6f)
+        a.sync("rl", 2); b.sync("rl", 2)
+        judges.forEach { it.wait(1.7f); it.play(SAnim.CLAP, 1.9f) }
+        a.play(SAnim.ROLL, 1.0f); b.play(SAnim.ROLL, 1.0f)
+        val win = if (Random.nextBoolean()) a else b
+        val lose = if (win === a) b else a
+        win.play(SAnim.STOMP, 0.9f)
+        win.play(SAnim.VICTORY, 2.2f)
+        lose.play(SAnim.SHRUG, 1.1f)
+        lose.play(SAnim.CLAP, 2.2f)
+        judges.forEach { it.play(SAnim.CHEER, 2.4f) }
+    }
+
     // ───── تفاعل المستخدم ─────
     private val gestures = listOf(
         SAnim.WAVE to SEmote.NONE, SAnim.THUMBS to SEmote.CHECK, SAnim.HEART to SEmote.HEART,
@@ -845,15 +923,17 @@ class StickDirector(val density: Float, var screenW: Int) {
         SAnim.FLEX to SEmote.STAR, SAnim.CLAP to SEmote.STAR, SAnim.CHEER to SEmote.STAR,
         SAnim.DANCE to SEmote.NOTE, SAnim.BECKON to SEmote.EXCL, SAnim.SHRUG to SEmote.QUEST,
         SAnim.BOW to SEmote.NONE, SAnim.LAUGH to SEmote.NONE,
-        SAnim.TUG to SEmote.NONE, SAnim.STRUT to SEmote.NONE, SAnim.CATCH to SEmote.NONE
+        SAnim.TUG to SEmote.NONE, SAnim.STRUT to SEmote.NONE, SAnim.CATCH to SEmote.NONE,
+        SAnim.STOMP to SEmote.NONE, SAnim.ROLL to SEmote.NONE, SAnim.TOSS to SEmote.NONE,
+        SAnim.DUCK to SEmote.NONE, SAnim.MARCH to SEmote.NONE, SAnim.STRETCH to SEmote.NONE
     )
 
     /** إيماءات كل طباع: هوية الشخصية تظهر حتى في نقرة عابرة. */
     private val personaGestures: Map<SPersona, List<Pair<SAnim, SEmote>>> = mapOf(
-        SPersona.BRAVE to listOf(SAnim.FLEX to SEmote.STAR, SAnim.SALUTE to SEmote.NONE, SAnim.BECKON to SEmote.EXCL, SAnim.VICTORY to SEmote.STAR),
-        SPersona.SHY to listOf(SAnim.WAVE to SEmote.NONE, SAnim.BOW to SEmote.NONE, SAnim.POINT to SEmote.QUEST, SAnim.TIRED to SEmote.NONE),
-        SPersona.JOVIAL to listOf(SAnim.DANCE to SEmote.NOTE, SAnim.LAUGH to SEmote.NONE, SAnim.CHEER to SEmote.STAR, SAnim.KISS to SEmote.HEART),
-        SPersona.COOL to listOf(SAnim.PEACE to SEmote.SPARK, SAnim.SALUTE to SEmote.NONE, SAnim.THUMBS to SEmote.CHECK, SAnim.BOW to SEmote.NONE),
+        SPersona.BRAVE to listOf(SAnim.FLEX to SEmote.STAR, SAnim.SALUTE to SEmote.NONE, SAnim.BECKON to SEmote.EXCL, SAnim.VICTORY to SEmote.STAR, SAnim.STOMP to SEmote.NONE),
+        SPersona.SHY to listOf(SAnim.WAVE to SEmote.NONE, SAnim.BOW to SEmote.NONE, SAnim.POINT to SEmote.QUEST, SAnim.TIRED to SEmote.NONE, SAnim.DUCK to SEmote.NONE),
+        SPersona.JOVIAL to listOf(SAnim.DANCE to SEmote.NOTE, SAnim.LAUGH to SEmote.NONE, SAnim.CHEER to SEmote.STAR, SAnim.KISS to SEmote.HEART, SAnim.MARCH to SEmote.NONE, SAnim.ROLL to SEmote.NONE),
+        SPersona.COOL to listOf(SAnim.PEACE to SEmote.SPARK, SAnim.SALUTE to SEmote.NONE, SAnim.THUMBS to SEmote.CHECK, SAnim.BOW to SEmote.NONE, SAnim.STRETCH to SEmote.NONE, SAnim.TOSS to SEmote.NONE),
         SPersona.GRUMPY to listOf(SAnim.SHRUG to SEmote.QUEST, SAnim.FACEPALM to SEmote.NONE, SAnim.TENSE to SEmote.NONE, SAnim.STOP to SEmote.EXCL)
     )
 

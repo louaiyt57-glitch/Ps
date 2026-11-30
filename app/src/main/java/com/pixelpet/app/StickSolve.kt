@@ -24,7 +24,7 @@ object StickSolve {
 
     /** يملأ xy بإحداثيات المفاصل للأصل عند وسط الأرض (y للأسفل موجب). */
     fun solve(p: SPose, xy: FloatArray) {
-        require(xy.size >= N)
+        require(xy.size >= 2 * N)
         val l = p.lean * R
         val tx = sin(l); val ty = -cos(l)
         set(xy, HIP, 0f, 0f)

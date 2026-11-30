@@ -19,7 +19,10 @@ enum class SAnim(val front: Boolean = false, val loop: Boolean = true, val snapp
     PROWL, TENSE, BACKFLIP(false, false, true), DODGE(false, false, true), COMBO(false, false, true),
     SLIDE(false, false, true), HANDSTAND, MEDITATE, PAT(true), RISE(false, false),
     // ── جماعية: قفز فوق الظهور، شدّ الحبل، التقاط الساقط، مشية الفخر ──
-    CROUCH, VAULT(false, false, true), TUG, CATCH(false, false), STRUT
+    CROUCH, VAULT(false, false, true), TUG, CATCH(false, false), STRUT,
+    // ── دفعة جديدة: تحدٍّ ودحرجة ورمية ومسيرة وتمدّد وانحناء ──
+    STOMP(false, false, true), ROLL(false, false, true), TOSS(false, false, true),
+    DUCK(false, false, true), MARCH, STRETCH
 }
 
 object StickAnims {
@@ -194,7 +197,6 @@ object StickAnims {
             SAnim.LOOKAROUND -> {
                 val b = w(t, 0.7f)
                 p.head = 10f * b; p.nSa = 5f; p.fSa = -3f; p.nEb = 20f; p.fEb = 15f; p.dx = b * 0.8f
-                p.nSa = 100f * max(0f, -b) * 0f + p.nSa
             }
 
             SAnim.FSTANCE, SAnim.SHUFFLE -> {
@@ -383,6 +385,63 @@ object StickAnims {
                 p.nHa = 16f * c; p.fHa = -16f * c
                 p.nKb = 20f * max(0f, -c); p.fKb = 20f * max(0f, c)
                 p.lift = abs(c) * 2.5f; p.dx = c * 1.2f
+            }
+            SAnim.STOMP -> { // تحدٍّ: رفع ركبة وذراعين، ثم دقّ الأرض، ثم استقرار بصدر مفتوح
+                val up = ease(t / 0.34f)
+                val down = ease((t - 0.34f) / 0.16f)
+                val settle = ease((t - 0.50f) / 0.35f)
+                p.lift = 5f * up - 5f * down
+                p.nHa = 56f * up - 62f * down + 8f * settle
+                p.nKb = 80f * up - 82f * down + 8f * settle
+                p.fHa = -6f * up + 6f * down; p.fKb = 12f * up
+                p.lean = -8f * up + 20f * down - 16f * settle
+                p.head = -4f * up + 8f * down
+                p.nSa = -26f * up + 78f * down - 50f * settle
+                p.fSa = p.nSa - 8f
+                p.nEb = 18f * up + 10f * down + 6f * settle; p.fEb = p.nEb
+            }
+            SAnim.ROLL -> { // شقلبة أرضية: انطواء ثم دورة كاملة حول الورك ثم فتح
+                val c = ease(t / 0.20f) * (1f - ease((t - 0.66f) / 0.29f))
+                p.rot = 360f * ease((t - 0.12f) / 0.62f)
+                p.lean = 58f * c; p.head = -34f * c
+                p.nHa = 62f * c; p.nKb = 82f * c; p.fHa = 58f * c; p.fKb = 80f * c
+                p.nSa = 85f * c; p.nEb = 115f * c; p.fSa = 80f * c; p.fEb = 110f * c
+                p.lift = 2.5f * sin(3.1416f * c)
+            }
+            SAnim.TOSS -> { // رمية عالية: سحب للخلف ثم دفع للأعلى ثم متابعة بانحناء
+                val a1 = ease(t / 0.26f)
+                val a2 = ease((t - 0.28f) / 0.16f)
+                val a3 = ease((t - 0.52f) / 0.32f)
+                p.lean = -12f * a1 + 26f * a2 - 18f * a3
+                p.head = -5f * a1 + 6f * a2 - 3f * a3
+                p.nSa = -28f * a1 + 168f * a2 - 66f * a3
+                p.fSa = p.nSa - 8f
+                p.nEb = 32f * a1 + 4f * a2 + 26f * a3; p.fEb = p.nEb
+                p.nHa = 12f * a1 - 14f * a2 + 6f * a3
+                p.fHa = -10f * a1 + 18f * a2 - 6f * a3
+                p.nKb = 22f * a1; p.fKb = 18f * a1
+                p.lift = 1.5f * a2 - 1.5f * a3
+            }
+            SAnim.DUCK -> { // انحناء سريع تحت عائق ثم ارتفاع: نزول ثم صعود بلا توقف
+                val u = ease(t / 0.20f) * (1f - ease((t - 0.40f) / 0.30f))
+                p.lean = 54f * u; p.head = -22f * u
+                p.nHa = 48f * u; p.nKb = 80f * u; p.fHa = 42f * u; p.fKb = 78f * u
+                p.nSa = 72f * u; p.nEb = 108f * u; p.fSa = 66f * u; p.fEb = 104f * u
+            }
+            SAnim.MARCH -> { // مسيرة: ركبة عالية وذراع معاكس وإيقاع ثابت
+                val ph = w(t, 1.7f)
+                p.nHa = 36f * ph; p.fHa = -36f * ph
+                p.nKb = 74f * max(0f, ph); p.fKb = 74f * max(0f, -ph)
+                p.nSa = 30f - 26f * ph; p.fSa = 30f + 26f * ph
+                p.nEb = 70f + 12f * ph; p.fEb = 70f - 12f * ph
+                p.lean = -3f; p.head = -2f; p.lift = abs(ph) * 2.5f
+            }
+            SAnim.STRETCH -> { // تمدّد: ذراعان للأعلى وميل جانبي بطيء ثم عودة
+                val b = w(t, 0.45f); val s = w(t, 0.9f, 0.25f)
+                p.nSa = 162f + 6f * b; p.fSa = 162f - 6f * b
+                p.nEb = 4f + 3f * s; p.fEb = 8f - 3f * s
+                p.lean = 8f * b; p.head = -4f * b; p.dx = 1.2f * b
+                p.nHa = 5f; p.fHa = -5f; p.lift = 1.2f + max(0f, b)
             }
         }
     }
