@@ -16,7 +16,7 @@ class StickSceneTest {
         val d = StickDirector(density = 2f, screenW = 1080)
         d.auto = false
         val dt = 1f / 60f
-        for (k in 0 until 28) {
+        for (k in 0 until d.sceneCount) {
             d.playScene(k)
             var t = 0f
             while (d.actors.any { it.busy } && t < 90f) { d.update(dt); t += dt }
@@ -33,7 +33,9 @@ class StickSceneTest {
     fun newMovesStaySolvableAndCompleteTheirTurn() {
         val p = SPose()
         val xy = FloatArray(2 * StickSolve.N)
-        val moves = listOf(SAnim.STOMP, SAnim.ROLL, SAnim.TOSS, SAnim.DUCK, SAnim.MARCH, SAnim.STRETCH)
+        val moves = listOf(SAnim.STOMP, SAnim.ROLL, SAnim.TOSS, SAnim.DUCK, SAnim.MARCH, SAnim.STRETCH,
+            SAnim.TIPTOE, SAnim.PUSHUP, SAnim.ROPE, SAnim.PULL, SAnim.WOBBLE, SAnim.DUSTOFF,
+            SAnim.SCRATCH, SAnim.KNEEL)
         for (a in moves) {
             for (i in 0..40) {
                 StickAnims.apply(a, i * 0.05f, p)
@@ -45,6 +47,18 @@ class StickSceneTest {
         assertTrue("الشقلبة الأمامية لم تكمل 360: rot=${p.rot}", abs(p.rot - 360f) < 0.01f)
         StickAnims.apply(SAnim.BACKFLIP, 5f, p)
         assertTrue("الشقلبة الخلفية لم تكمل 360: rot=${p.rot}", abs(p.rot + 360f) < 0.01f)
+    }
+
+    @Test
+    fun everyPoseKeepsTheKneeWithinTheRule() {
+        val p = SPose()
+        SAnim.entries.forEach { a ->
+            for (i in 0..40) {
+                StickAnims.apply(a, i * 0.05f, p)
+                assertTrue("$a: ثني الركبة القريبة ${p.nKb} يتجاوز 82°", p.nKb <= 82.01f)
+                assertTrue("$a: ثني الركبة البعيدة ${p.fKb} يتجاوز 82°", p.fKb <= 82.01f)
+            }
+        }
     }
 
     @Test

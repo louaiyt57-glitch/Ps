@@ -91,6 +91,24 @@ class StickFx(private val d: Float) {
         add(P(RING, x, 2f * d, 0f, 0f, 0.4f, 70f * d * power, col, a1 = 0.18f))
     }
 
+    /** عاصفة: خطوط سرعة أفقية طويلة وغبار يطير مع الريح وعشرات من ورق الشجر. */
+    fun gust(x: Float, y: Float, dir: Float, power: Float = 1f) {
+        val wind = Color.parseColor("#E3F2FD")
+        for (i in 0 until (7 * power).toInt()) {
+            add(P(STREAK, x + r(-50f, 30f) * d, y + r(-70f, 70f) * d, r(240f, 660f) * d * dir, r(-8f, 24f) * d,
+                r(0.35f, 0.7f), r(44f, 120f) * d, if (i % 3 == 0) Color.WHITE else wind, dir = dir))
+        }
+        for (i in 0 until (4 * power).toInt()) {
+            add(P(DEBRIS, x + r(-60f, 20f) * d, y + r(-30f, 90f) * d, r(140f, 380f) * d * dir, r(20f, 90f) * d,
+                r(0.7f, 1.3f), r(3f, 5.5f) * d, Color.parseColor(if (i % 2 == 0) "#8BC34A" else "#C5E1A5"),
+                r(0f, 6f), r(-9f, 9f)))
+        }
+        for (i in 0 until (3 * power).toInt()) {
+            add(P(DUST, x + r(-40f, 20f) * d, 3f * d + r(0f, 26f) * d, r(120f, 320f) * d * dir, r(10f, 50f) * d,
+                r(0.5f, 0.9f), r(7f, 13f) * d, Color.parseColor("#D7CCC8")))
+        }
+    }
+
     /** حلقة صدمة رأسية قوية تنطلق من الصدر، مع وميض وشرر شعاعي. */
     fun shockwave(x: Float, y: Float, power: Float, col: Int) {
         add(P(RING, x, y, 0f, 0f, 0.5f, 118f * d * power, col, a1 = 1.35f))
