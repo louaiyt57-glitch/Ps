@@ -73,7 +73,9 @@ class StickSolveTest {
             SAnim.SLIDE, SAnim.HANDSTAND, SAnim.MEDITATE, SAnim.PAT, SAnim.RISE,
             SAnim.CROUCH, SAnim.VAULT, SAnim.TUG, SAnim.CATCH, SAnim.STRUT,
             SAnim.TIPTOE, SAnim.PUSHUP, SAnim.ROPE, SAnim.PULL, SAnim.WOBBLE, SAnim.DUSTOFF,
-            SAnim.SCRATCH, SAnim.KNEEL)
+            SAnim.SCRATCH, SAnim.KNEEL,
+            SAnim.STOMP, SAnim.ROLL, SAnim.TOSS, SAnim.DUCK, SAnim.MARCH, SAnim.STRETCH,
+            SAnim.CARTWHEEL, SAnim.SKIP, SAnim.CRAWL, SAnim.SHIVER, SAnim.KNOCK, SAnim.HOIST)
         val dir = File("build/stick-previews").apply { mkdirs() }
         newAnims.forEach { a ->
             val frames = 8

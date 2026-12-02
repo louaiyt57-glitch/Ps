@@ -35,7 +35,8 @@ class StickSceneTest {
         val xy = FloatArray(2 * StickSolve.N)
         val moves = listOf(SAnim.STOMP, SAnim.ROLL, SAnim.TOSS, SAnim.DUCK, SAnim.MARCH, SAnim.STRETCH,
             SAnim.TIPTOE, SAnim.PUSHUP, SAnim.ROPE, SAnim.PULL, SAnim.WOBBLE, SAnim.DUSTOFF,
-            SAnim.SCRATCH, SAnim.KNEEL)
+            SAnim.SCRATCH, SAnim.KNEEL,
+            SAnim.CARTWHEEL, SAnim.SKIP, SAnim.CRAWL, SAnim.SHIVER, SAnim.KNOCK, SAnim.HOIST)
         for (a in moves) {
             for (i in 0..40) {
                 StickAnims.apply(a, i * 0.05f, p)

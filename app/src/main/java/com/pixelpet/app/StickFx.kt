@@ -140,6 +140,18 @@ class StickFx(private val d: Float) {
         }
     }
 
+    /** أشعة شعاعية طويلة: شرار ممتد من نقطة واحدة، لتتويج حركة أو لحظة انتصار. */
+    fun rays(x: Float, y: Float, col: Int, power: Float = 1f) {
+        add(P(FLASH, x, y, 0f, 0f, 0.26f, 76f * d * power, Color.WHITE))
+        val n = (8 * power).toInt().coerceIn(6, 14)
+        for (i in 0 until n) {
+            val ang = i * (PI.toFloat() * 2f / n) + 0.24f
+            val sp = r(300f, 520f) * d * power
+            add(P(SPARK, x, y, cos(ang) * sp, sin(ang) * sp, r(0.34f, 0.52f), r(22f, 40f) * d, if (i % 2 == 0) col else Color.WHITE))
+        }
+        add(P(RING, x, y, 0f, 0f, 0.44f, 64f * d * power, col, a1 = 0.9f))
+    }
+
     fun crack(x: Float, len: Float) {
         add(P(CRACK, x, 0f, 0f, 0f, 0.9f, len, Color.parseColor("#FFEB3B"), rot = rnd.nextInt(1000).toFloat(), dir = 1f))
         add(P(CRACK, x, 0f, 0f, 0f, 0.9f, len, Color.parseColor("#FFEB3B"), rot = rnd.nextInt(1000).toFloat(), dir = -1f))
