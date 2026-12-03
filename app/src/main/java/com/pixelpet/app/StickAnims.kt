@@ -29,6 +29,8 @@ enum class SAnim(val front: Boolean = false, val loop: Boolean = true, val snapp
     // ── دفعة جديدة: عجلة وسكيب وزحف ورجفة وطرق ورفع ثقيل ──
     CARTWHEEL(false, false, true), SKIP, CRAWL, SHIVER,
     KNOCK(false, false, true), HOIST(false, false, true),
+    // ── دفعة جديدة: تسلّق واستطلاع وقرفصاء ودوران وعطسة وتراجع ──
+    CLIMB, PEER, SQUAT(false, false), TWIRL(false, false, true), SNEEZE(false, false), BACKPEDAL,
     // ── مكتبة 150 حركة: 30 إيماءة ذراع × 5 وقفات (المنطق في StickMoves.kt) ──
     M001(false, false, true), M002(false, false, true), M003(false, false, true), M004(false, false, true), M005(false, false, true),
     M006(false, false, true), M007(false, false, true), M008(false, false, true), M009(false, false, true), M010(false, false, true),
@@ -640,6 +642,71 @@ object StickAnims {
                 p.nEb = 24f * bend + 7f * up; p.fEb = 24f * bend + 7f * up
                 p.lift = 2.2f * up
                 p.dx = 1.6f * strain
+            }
+            SAnim.CLIMB -> { // تسلّق جدار: الذراعان تتناوبان فوق الرأس والركبتان تقاومان، والرأس مرفوع للنظر أعلى
+                val on = ease(t / 0.26f) * (1f - ease((t - 1.72f) / 0.34f))
+                val ph = w(t, 1.05f)
+                val l = max(0f, ph); val r = max(0f, -ph)
+                p.lean = (14f + 3f * l) * on; p.head = (-16f - 4f * r) * on
+                p.nSa = (148f + 30f * l) * on; p.nEb = (-14f - 8f * l) * on
+                p.fSa = (148f + 30f * r) * on; p.fEb = (-14f - 8f * r) * on
+                p.nHa = (8f + 26f * r) * on; p.nKb = (20f + 52f * r) * on
+                p.fHa = (-2f + 22f * l) * on; p.fKb = (18f + 48f * l) * on
+                p.lift = 2.4f * abs(ph) * on; p.dx = 0.9f * ph * on
+            }
+            SAnim.PEER -> { // استطلاع بعيد: ميل للأمام ويد كقناع على الجبهة ثم مسح بطيء للاتجاه
+                val on = ease(t / 0.30f) * (1f - ease((t - 1.80f) / 0.36f))
+                val scan = w(t, 0.30f)
+                p.lean = (15f + 3f * scan) * on; p.head = (-9f + 7f * scan) * on
+                p.nSa = (126f + 6f * scan) * on; p.nEb = (-94f - 4f * scan) * on
+                p.fSa = (22f + 6f * scan) * on; p.fEb = 26f * on
+                p.nHa = 9f * on; p.fHa = -7f * on
+                p.nKb = (7f + 4f * max(0f, scan)) * on; p.fKb = 7f * on
+                p.dx = 1.1f * scan * on
+            }
+            SAnim.SQUAT -> { // قرفصاء: نزول عميق بالركبتين والذراعان للأمام للتوازن ثم نهوض ونفض
+                val down = ease(t / 0.42f) * (1f - ease((t - 1.02f) / 0.40f))
+                p.lean = 24f * down; p.head = -13f * down
+                p.nHa = 52f * down; p.nKb = 78f * down
+                p.fHa = 48f * down; p.fKb = 76f * down
+                p.nSa = 94f * down; p.fSa = 90f * down
+                p.nEb = 8f * down; p.fEb = 10f * down
+                p.dx = -1.1f * down
+            }
+            SAnim.TWIRL -> { // دُوار على ساق واحدة: ارتفاع على الأصابع وساق مرفوعة تدور، والذراعان يفتحان ويغلقان
+                val on = ease(t / 0.26f) * (1f - ease((t - 1.32f) / 0.34f))
+                val sp = w(t, 0.95f)                       // دورة كاملة تقريباً كل ثانية
+                val cs = w(t, 0.95f, 0.25f)
+                p.lift = (1.6f + 0.9f * abs(sp)) * on
+                p.lean = (3f * sp) * on; p.head = (-3f + 2f * cs) * on
+                p.nSa = (80f + 22f * cs) * on; p.fSa = (80f - 22f * cs) * on
+                p.nEb = (-6f + 10f * sp) * on; p.fEb = (-6f - 10f * sp) * on
+                p.nHa = 4f * on; p.nKb = 4f * on
+                p.fHa = (26f + 10f * sp) * on; p.fKb = 38f * on   // الساق المرفوعة تدور مع الجسد
+                p.dx = 1.8f * cs * on
+            }
+            SAnim.SNEEZE -> { // عطسة: شهيق وميل خلفي ثم انحناءة حادة ثم مسح الأنف
+                val inhale = ease(t / 0.30f) * (1f - ease((t - 0.60f) / 0.10f))
+                val burst = ease((t - 0.56f) / 0.10f) * (1f - ease((t - 0.92f) / 0.26f))
+                val wipe = ease((t - 1.00f) / 0.28f) * (1f - ease((t - 1.52f) / 0.28f))
+                p.lean = -15f * inhale + 42f * burst + 4f * wipe
+                p.head = -19f * inhale + 32f * burst + 6f * wipe
+                p.nSa = 34f * inhale + 70f * burst + 94f * wipe
+                p.nEb = 10f * inhale + 38f * burst - 72f * wipe
+                p.fSa = 28f * inhale + 66f * burst - 6f * wipe
+                p.fEb = 12f * inhale + 36f * burst
+                p.nHa = -4f * burst + 5f * wipe; p.nKb = 6f + 20f * burst + 9f * wipe
+                p.fHa = 2f * burst; p.fKb = 6f + 18f * burst
+                p.dx = -2.2f * inhale + 1.8f * burst
+            }
+            SAnim.BACKPEDAL -> { // تراجع حذر: خطوات للخلف والجسم مائل للأمام والذراعان مرفوعتان دفاعاً
+                val ph = w(t, 1.15f)
+                p.lean = 12f - 4f * ph; p.head = -8f
+                p.nHa = -32f * ph; p.fHa = 32f * ph
+                p.nKb = 26f + 38f * max(0f, ph); p.fKb = 26f + 38f * max(0f, -ph)
+                p.nSa = 94f + 8f * ph; p.fSa = 98f - 8f * ph
+                p.nEb = 18f; p.fEb = 16f
+                p.lift = abs(ph) * 2f; p.dx = -3f * ph
             }
             else -> {} // مكتبة الحركات تُحسب قبل when
         }

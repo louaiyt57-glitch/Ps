@@ -36,14 +36,20 @@ class StickSceneTest {
         val moves = listOf(SAnim.STOMP, SAnim.ROLL, SAnim.TOSS, SAnim.DUCK, SAnim.MARCH, SAnim.STRETCH,
             SAnim.TIPTOE, SAnim.PUSHUP, SAnim.ROPE, SAnim.PULL, SAnim.WOBBLE, SAnim.DUSTOFF,
             SAnim.SCRATCH, SAnim.KNEEL,
-            SAnim.CARTWHEEL, SAnim.SKIP, SAnim.CRAWL, SAnim.SHIVER, SAnim.KNOCK, SAnim.HOIST)
+            SAnim.CARTWHEEL, SAnim.SKIP, SAnim.CRAWL, SAnim.SHIVER, SAnim.KNOCK, SAnim.HOIST,
+            SAnim.CLIMB, SAnim.PEER, SAnim.SQUAT, SAnim.TWIRL, SAnim.SNEEZE, SAnim.BACKPEDAL)
         for (a in moves) {
             for (i in 0..40) {
                 StickAnims.apply(a, i * 0.05f, p)
                 StickSolve.solve(p, xy)
                 for (v in xy) assertTrue("$a: قيمة غير منتهية", v.isFinite())
+                for (j in 0 until StickSolve.N) {
+                    assertTrue("$a: مفصل $j خرج أفقياً x=${xy[2 * j]}", abs(xy[2 * j]) < 900f)
+                }
             }
         }
+        StickAnims.apply(SAnim.TWIRL, 0.75f, p)
+        assertTrue("الدُوار لا يقف على ساق واحدة: lift=${p.lift}", p.lift > 1f)
         StickAnims.apply(SAnim.ROLL, 5f, p)
         assertTrue("الشقلبة الأمامية لم تكمل 360: rot=${p.rot}", abs(p.rot - 360f) < 0.01f)
         StickAnims.apply(SAnim.BACKFLIP, 5f, p)
