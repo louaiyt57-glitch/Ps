@@ -37,7 +37,8 @@ class StickSceneTest {
             SAnim.TIPTOE, SAnim.PUSHUP, SAnim.ROPE, SAnim.PULL, SAnim.WOBBLE, SAnim.DUSTOFF,
             SAnim.SCRATCH, SAnim.KNEEL,
             SAnim.CARTWHEEL, SAnim.SKIP, SAnim.CRAWL, SAnim.SHIVER, SAnim.KNOCK, SAnim.HOIST,
-            SAnim.CLIMB, SAnim.PEER, SAnim.SQUAT, SAnim.TWIRL, SAnim.SNEEZE, SAnim.BACKPEDAL)
+            SAnim.CLIMB, SAnim.PEER, SAnim.SQUAT, SAnim.TWIRL, SAnim.SNEEZE, SAnim.BACKPEDAL,
+            SAnim.LEAP, SAnim.HOPSCOTCH, SAnim.TWIST, SAnim.STUMBLE, SAnim.SHOO, SAnim.LIMBO)
         for (a in moves) {
             for (i in 0..40) {
                 StickAnims.apply(a, i * 0.05f, p)
@@ -64,6 +65,22 @@ class StickSceneTest {
                 StickAnims.apply(a, i * 0.05f, p)
                 assertTrue("$a: ثني الركبة القريبة ${p.nKb} يتجاوز 82°", p.nKb <= 82.01f)
                 assertTrue("$a: ثني الركبة البعيدة ${p.fKb} يتجاوز 82°", p.fKb <= 82.01f)
+            }
+        }
+    }
+
+    @Test
+    fun noTwoActorsStandOnTheSameSpotAtSceneEnd() {
+        val d = StickDirector(density = 2f, screenW = 1080)
+        d.auto = false
+        val dt = 1f / 60f
+        for (k in 0 until d.sceneCount) {
+            d.playScene(k)
+            var t = 0f
+            while (d.actors.any { it.busy } && t < 90f) { d.update(dt); t += dt }
+            val xs = d.actors.map { it.x }.sorted()
+            for (i in 1 until xs.size) {
+                assertTrue("المشهد $k: شخصيتان على نفس النقطة x=${xs[i]}", xs[i] - xs[i - 1] > 2f)
             }
         }
     }

@@ -1,0 +1,57 @@
+package com.pixelpet.app
+
+import java.io.File
+import org.junit.Test
+
+/**
+ * معاينة PNG للحركات الجديدة (القسم 13): يرسم لكل حركة 6 لقطات في ملف SVG
+ * ثم يُحوَّل إلى PNG بأمر خارجي. يقرأ من JVM فقط بلا أندرويد.
+ */
+class MovePreviewTest {
+    private fun sheet(anim: SAnim, dur: Float, out: File) {
+        val times = listOf(0.08f, 0.22f, 0.40f, 0.58f, 0.76f, 0.92f).map { it * dur }
+        val cw = 150f; val ch = 220f
+        val sb = StringBuilder()
+        sb.append("<svg xmlns='http://www.w3.org/2000/svg' width='${(cw * times.size).toInt()}' height='${ch.toInt()}'><rect width='100%' height='100%' fill='#1E1E24'/>")
+        val p = SPose()
+        val xy = FloatArray(StickSolve.N * 2)
+        times.forEachIndexed { i, t ->
+            p.reset(); StickAnims.apply(anim, t, p); StickSolve.solve(p, xy)
+            val ox = cw * i + cw / 2f
+            val oy = ch - 18f
+            fun px(k: Int) = ox + xy[2 * k] * 1.55f
+            fun py(k: Int) = oy + xy[2 * k + 1] * 1.55f
+            fun seg(a: Int, b: Int, w: Float) {
+                sb.append("<line x1='${px(a)}' y1='${py(a)}' x2='${px(b)}' y2='${py(b)}' stroke='#E8EAF0' stroke-width='$w' stroke-linecap='round'/>")
+            }
+            val far = "#8A93A6"
+            sb.append("<line x1='${ox - 55}' y1='$oy' x2='${ox + 55}' y2='$oy' stroke='#3A3F4B' stroke-width='2'/>")
+            // الذراع البعيدة
+            listOf(StickSolve.SH to StickSolve.ELB_F, StickSolve.ELB_F to StickSolve.HND_F).forEach { (a, b) ->
+                sb.append("<line x1='${px(a)}' y1='${py(a)}' x2='${px(b)}' y2='${py(b)}' stroke='$far' stroke-width='6' stroke-linecap='round'/>")
+            }
+            listOf(StickSolve.HIP to StickSolve.KNE_F, StickSolve.KNE_F to StickSolve.FOT_F).forEach { (a, b) ->
+                sb.append("<line x1='${px(a)}' y1='${py(a)}' x2='${px(b)}' y2='${py(b)}' stroke='$far' stroke-width='6' stroke-linecap='round'/>")
+            }
+            seg(StickSolve.HIP, StickSolve.NECKP, 10f)
+            listOf(StickSolve.SH to StickSolve.ELB_N, StickSolve.ELB_N to StickSolve.HND_N,
+                StickSolve.HIP to StickSolve.KNE_N, StickSolve.KNE_N to StickSolve.FOT_N)
+                .forEach { (a, b) -> seg(a, b, 9f) }
+            sb.append("<circle cx='${px(StickSolve.HEAD)}' cy='${py(StickSolve.HEAD)}' r='${StickSolve.HEAD_R * 1.55f}' fill='#F2F4F8'/>")
+            sb.append("<text x='${ox - 60f}' y='18' fill='#7E879A' font-size='11'>${anim.name} t=${"%.2f".format(t)}</text>")
+        }
+        sb.append("</svg>")
+        out.parentFile?.mkdirs()
+        out.writeText(sb.toString())
+    }
+
+    @Test
+    fun renderNewMoveSheets() {
+        val dir = File("build/preview/moves")
+        val durs = mapOf(
+            SAnim.LEAP to 2.2f, SAnim.HOPSCOTCH to 2.2f, SAnim.TWIST to 2.2f,
+            SAnim.STUMBLE to 2.2f, SAnim.SHOO to 2.2f, SAnim.LIMBO to 2.2f)
+        for ((a, d) in durs) sheet(a, d, File(dir, "${a.name.lowercase()}.svg"))
+        println("SHEETS " + dir.absolutePath)
+    }
+}
