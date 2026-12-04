@@ -49,7 +49,7 @@ class StickFx(private val d: Float) {
 
     private fun r(a: Float, b: Float) = a + rnd.nextFloat() * (b - a)
     private fun al(c: Int, a: Float) = Color.argb((a.coerceIn(0f, 1f) * 255).toInt(), Color.red(c), Color.green(c), Color.blue(c))
-    private fun add(p: P) { if (ps.size < 260) ps.add(p) }
+    private fun add(p: P) { if (ps.size < 480) ps.add(p) }
 
     // ───── مولّدات جاهزة ─────
     fun impact(x: Float, y: Float, dir: Float, power: Float, col: Int) {
@@ -81,6 +81,75 @@ class StickFx(private val d: Float) {
             val s = if (i % 2 == 0) 1f else -1f
             add(P(DUST, x + s * r(0f, 18f) * d, 4f * d, s * r(60f, 260f) * d, r(10f, 60f) * d, r(0.5f, 0.9f), r(8f, 16f) * d, Color.parseColor("#BDBDBD")))
         }
+    }
+
+    /** غبار يتصاعد من القدمين مع كل هبوط أو دقّة، مع حلقة أرضية خفيفة. */
+    fun dustCloud(x: Float, power: Float = 1f, col: Int = Color.parseColor("#C8B9A6")) {
+        for (i in 0 until (6 * power).toInt()) {
+            add(P(DUST, x + r(-24f, 24f) * d, 3f * d, r(-60f, 60f) * d, r(20f, 90f) * d, r(0.5f, 0.95f), r(7f, 15f) * d, col))
+        }
+        add(P(RING, x, 2f * d, 0f, 0f, 0.4f, 70f * d * power, col, a1 = 0.18f))
+    }
+
+    /** عاصفة: خطوط سرعة أفقية طويلة وغبار يطير مع الريح وعشرات من ورق الشجر. */
+    fun gust(x: Float, y: Float, dir: Float, power: Float = 1f) {
+        val wind = Color.parseColor("#E3F2FD")
+        for (i in 0 until (7 * power).toInt()) {
+            add(P(STREAK, x + r(-50f, 30f) * d, y + r(-70f, 70f) * d, r(240f, 660f) * d * dir, r(-8f, 24f) * d,
+                r(0.35f, 0.7f), r(44f, 120f) * d, if (i % 3 == 0) Color.WHITE else wind, dir = dir))
+        }
+        for (i in 0 until (4 * power).toInt()) {
+            add(P(DEBRIS, x + r(-60f, 20f) * d, y + r(-30f, 90f) * d, r(140f, 380f) * d * dir, r(20f, 90f) * d,
+                r(0.7f, 1.3f), r(3f, 5.5f) * d, Color.parseColor(if (i % 2 == 0) "#8BC34A" else "#C5E1A5"),
+                r(0f, 6f), r(-9f, 9f)))
+        }
+        for (i in 0 until (3 * power).toInt()) {
+            add(P(DUST, x + r(-40f, 20f) * d, 3f * d + r(0f, 26f) * d, r(120f, 320f) * d * dir, r(10f, 50f) * d,
+                r(0.5f, 0.9f), r(7f, 13f) * d, Color.parseColor("#D7CCC8")))
+        }
+    }
+
+    /** حلقة صدمة رأسية قوية تنطلق من الصدر، مع وميض وشرر شعاعي. */
+    fun shockwave(x: Float, y: Float, power: Float, col: Int) {
+        add(P(RING, x, y, 0f, 0f, 0.5f, 118f * d * power, col, a1 = 1.35f))
+        add(P(RING, x, y, 0f, 0f, 0.34f, 70f * d * power, Color.WHITE, a1 = 1.35f))
+        add(P(FLASH, x, y, 0f, 0f, 0.16f, 26f * d * power, Color.WHITE))
+        for (i in 0 until 8) {
+            val ang = i * (PI.toFloat() / 4f)
+            add(P(SPARK, x, y, cos(ang) * r(140f, 300f) * d * power, sin(ang) * r(140f, 300f) * d * power, r(0.3f, 0.5f), r(5f, 10f) * d, if (i % 2 == 0) col else Color.WHITE))
+        }
+    }
+
+    /** دوامة: ثلاثة أقواس تلتف حول الجسد، للدوران والحركات الدائرية. */
+    fun swirl(x: Float, y: Float, col: Int, power: Float = 1f) {
+        for (i in 0 until 3) {
+            val rr = (34f + i * 10f) * d * power
+            val dr = if (i % 2 == 0) 1f else -1f
+            add(P(SLASH, x, y, 0f, 0f, 0.34f + i * 0.05f, rr, if (i == 1) Color.WHITE else col,
+                a0 = (0.5f + i * 1.9f) * dr, a1 = (2.6f + i * 1.4f) * dr, dir = dr))
+        }
+    }
+
+    /** انفجار شعاعي: وميض واثنا عشر شعاعاً من الشرار حول نقطة. */
+    fun burst(x: Float, y: Float, col: Int, power: Float = 1f) {
+        add(P(FLASH, x, y, 0f, 0f, 0.18f, 30f * d * power, Color.WHITE))
+        for (i in 0 until 12) {
+            val ang = i * (PI.toFloat() / 6f)
+            val sp = r(240f, 480f) * d * power
+            add(P(SPARK, x, y, cos(ang) * sp, sin(ang) * sp, r(0.25f, 0.45f), r(6f, 12f) * d, if (i % 3 == 0) Color.WHITE else col))
+        }
+    }
+
+    /** أشعة شعاعية طويلة: شرار ممتد من نقطة واحدة، لتتويج حركة أو لحظة انتصار. */
+    fun rays(x: Float, y: Float, col: Int, power: Float = 1f) {
+        add(P(FLASH, x, y, 0f, 0f, 0.26f, 76f * d * power, Color.WHITE))
+        val n = (8 * power).toInt().coerceIn(6, 14)
+        for (i in 0 until n) {
+            val ang = i * (PI.toFloat() * 2f / n) + 0.24f
+            val sp = r(300f, 520f) * d * power
+            add(P(SPARK, x, y, cos(ang) * sp, sin(ang) * sp, r(0.34f, 0.52f), r(22f, 40f) * d, if (i % 2 == 0) col else Color.WHITE))
+        }
+        add(P(RING, x, y, 0f, 0f, 0.44f, 64f * d * power, col, a1 = 0.9f))
     }
 
     fun crack(x: Float, len: Float) {
