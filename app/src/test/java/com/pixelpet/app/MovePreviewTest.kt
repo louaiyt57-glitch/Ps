@@ -50,7 +50,9 @@ class MovePreviewTest {
         val dir = File("build/preview/moves")
         val durs = mapOf(
             SAnim.LEAP to 2.2f, SAnim.HOPSCOTCH to 2.2f, SAnim.TWIST to 2.2f,
-            SAnim.STUMBLE to 2.2f, SAnim.SHOO to 2.2f, SAnim.LIMBO to 2.2f)
+            SAnim.STUMBLE to 2.2f, SAnim.SHOO to 2.2f, SAnim.LIMBO to 2.2f,
+            SAnim.SWIM to 2.2f, SAnim.WADE to 2.2f, SAnim.HULA to 2.2f,
+            SAnim.LIMP to 2.2f, SAnim.WINDMILL to 2.2f, SAnim.SKATE to 2.2f)
         for ((a, d) in durs) sheet(a, d, File(dir, "${a.name.lowercase()}.svg"))
         println("SHEETS " + dir.absolutePath)
     }

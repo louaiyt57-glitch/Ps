@@ -91,6 +91,17 @@ class StickFx(private val d: Float) {
         add(P(RING, x, 2f * d, 0f, 0f, 0.4f, 70f * d * power, col, a1 = 0.18f))
     }
 
+    /** رشاش ماء: قطرات تتطاير في قوس مع حلقتين تتسعان على السطح. */
+    fun splash(x: Float, power: Float = 1f, col: Int = Color.parseColor("#4FC3F7")) {
+        for (i in 0 until (7 * power).toInt() + 3) {
+            val dir = if (i % 2 == 0) 1f else -1f
+            add(P(SPARK, x + r(-16f, 16f) * d, 3f * d, r(60f, 190f) * d * dir * power, r(-260f, -120f) * d * power,
+                r(0.4f, 0.8f), r(3.5f, 6.5f) * d, if (i % 3 == 0) Color.WHITE else col))
+        }
+        add(P(RING, x, 2f * d, 0f, 0f, 0.5f, 54f * d * power, col, a1 = 0.2f))
+        add(P(RING, x, 2f * d, 0f, 0f, 0.34f, 28f * d * power, Color.WHITE, a1 = 0.28f))
+    }
+
     /** عاصفة: خطوط سرعة أفقية طويلة وغبار يطير مع الريح وعشرات من ورق الشجر. */
     fun gust(x: Float, y: Float, dir: Float, power: Float = 1f) {
         val wind = Color.parseColor("#E3F2FD")
