@@ -1,6 +1,7 @@
 package com.pixelpet.app
 
 import kotlin.math.abs
+import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -39,7 +40,8 @@ class StickSceneTest {
             SAnim.CARTWHEEL, SAnim.SKIP, SAnim.CRAWL, SAnim.SHIVER, SAnim.KNOCK, SAnim.HOIST,
             SAnim.CLIMB, SAnim.PEER, SAnim.SQUAT, SAnim.TWIRL, SAnim.SNEEZE, SAnim.BACKPEDAL,
             SAnim.LEAP, SAnim.HOPSCOTCH, SAnim.TWIST, SAnim.STUMBLE, SAnim.SHOO, SAnim.LIMBO,
-            SAnim.SWIM, SAnim.WADE, SAnim.HULA, SAnim.LIMP, SAnim.WINDMILL, SAnim.SKATE)
+            SAnim.SWIM, SAnim.WADE, SAnim.HULA, SAnim.LIMP, SAnim.WINDMILL, SAnim.SKATE,
+            SAnim.CHOP, SAnim.SWEEP, SAnim.PITCH, SAnim.PACE, SAnim.FLINCH, SAnim.SITUP)
         for (a in moves) {
             for (i in 0..40) {
                 StickAnims.apply(a, i * 0.05f, p)
@@ -72,16 +74,19 @@ class StickSceneTest {
 
     @Test
     fun noTwoActorsStandOnTheSameSpotAtSceneEnd() {
-        val d = StickDirector(density = 2f, screenW = 1080)
-        d.auto = false
+        // بذور متعددة: تبديل الأدوار لا يجوز أن يُنتج تزاحماً، والبذرة تمنع تقلب النتيجة بين التشغيلات
         val dt = 1f / 60f
-        for (k in 0 until d.sceneCount) {
-            d.playScene(k)
-            var t = 0f
-            while (d.actors.any { it.busy } && t < 90f) { d.update(dt); t += dt }
-            val xs = d.actors.map { it.x }.sorted()
-            for (i in 1 until xs.size) {
-                assertTrue("المشهد $k: شخصيتان على نفس النقطة x=${xs[i]}", xs[i] - xs[i - 1] > 2f)
+        for (seed in 1..4) {
+            val d = StickDirector(density = 2f, screenW = 1080, rnd = Random(seed))
+            d.auto = false
+            for (k in 0 until d.sceneCount) {
+                d.playScene(k)
+                var t = 0f
+                while (d.actors.any { it.busy } && t < 90f) { d.update(dt); t += dt }
+                val xs = d.actors.map { it.x }.sorted()
+                for (i in 1 until xs.size) {
+                    assertTrue("المشهد $k (بذرة $seed): شخصيتان على نفس النقطة x=${xs[i]}", xs[i] - xs[i - 1] > 2f)
+                }
             }
         }
     }

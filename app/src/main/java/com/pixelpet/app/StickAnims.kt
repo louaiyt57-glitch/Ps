@@ -36,6 +36,8 @@ enum class SAnim(val front: Boolean = false, val loop: Boolean = true, val snapp
     SHOO(true), LIMBO(false, false),
     // ── دفعة جديدة: سباحة وخوض ورقص خصر ومشية عرجاء وطاحونة وتزلج ──
     SWIM, WADE, HULA, LIMP, WINDMILL, SKATE,
+    // ── دفعة جديدة: حَطْب وكنس ورمي كرة وتسكّع وتفزّع وتمرين بطن ──
+    CHOP(false, false, true), SWEEP, PITCH(false, false, true), PACE, FLINCH(false, false, true), SITUP,
     // ── مكتبة 150 حركة: 30 إيماءة ذراع × 5 وقفات (المنطق في StickMoves.kt) ──
     M001(false, false, true), M002(false, false, true), M003(false, false, true), M004(false, false, true), M005(false, false, true),
     M006(false, false, true), M007(false, false, true), M008(false, false, true), M009(false, false, true), M010(false, false, true),
@@ -870,6 +872,86 @@ object StickAnims {
                 p.nEb = 28f - 14f * s; p.fEb = 28f + 14f * s
                 p.dx = 5.0f * s
                 p.lift = 1.2f * abs(push)
+            }
+            SAnim.CHOP -> { // حَطْب: الدارعان ترتفعان معاً فوق الرأس، ثم ضربة هابطة بثقل الجسم، ثم استقامة
+                val raise = ease(t / 0.24f) * (1f - ease((t - 0.56f) / 0.16f))
+                val hit = ease((t - 0.56f) / 0.12f) * (1f - ease((t - 1.10f) / 0.30f))
+                val end = ease((t - 1.12f) / 0.34f) * (1f - ease((t - 1.90f) / 0.28f))
+                p.lean = -10f * raise + 44f * hit + 12f * end
+                p.head = -12f * raise + 20f * hit
+                p.nSa = 172f * raise + 12f * hit + 24f * end
+                p.fSa = 168f * raise + 10f * hit + 24f * end
+                p.nEb = 12f * raise + 26f * hit + 18f * end
+                p.fEb = 8f * raise + 26f * hit + 18f * end
+                p.nKb = 6f + 26f * hit
+                p.fKb = 6f + 24f * hit
+                p.nHa = -8f * raise
+                p.fHa = 6f * hit
+                p.lift = 1.8f * raise
+                p.dx = 2.4f * hit
+            }
+            SAnim.SWEEP -> { // كنس: انحناءة أمامية طويلة والذراعان تكتسحان الأرض يمنة ويسرة بخطوة صغيرة
+                val on = ease(t / 0.30f) * (1f - ease((t - 1.92f) / 0.34f))
+                val s = w(t, 0.62f)
+                p.lean = (40f + 4f * s) * on
+                p.head = 20f * on
+                p.nSa = (54f + 26f * s) * on; p.fSa = (52f + 24f * s) * on
+                p.nEb = (14f + 4f * s) * on; p.fEb = (16f + 4f * s) * on
+                p.nHa = 6f * s * on; p.fHa = -6f * s * on
+                p.nKb = (16f + 6f * abs(s)) * on; p.fKb = (16f + 6f * abs(s)) * on
+                p.dx = 2.6f * s * on
+            }
+            SAnim.PITCH -> { // رمي كرة: تحفّز بلفّ الجذع ورفع القدم، ثم إطلاق فوق الكتف ومتابعة، ثم وقفة
+                val wind = ease(t / 0.40f) * (1f - ease((t - 0.60f) / 0.14f))
+                val thr = ease((t - 0.60f) / 0.14f) * (1f - ease((t - 1.30f) / 0.36f))
+                val set = ease((t - 1.28f) / 0.30f) * (1f - ease((t - 1.96f) / 0.26f))
+                p.lean = -12f * wind + 22f * thr + 6f * set
+                p.rot = -12f * wind + 10f * thr
+                p.head = 6f * wind - 14f * thr
+                p.nSa = -35f * wind + 170f * thr + 54f * set
+                p.nEb = 104f * wind + 22f * set
+                p.fSa = 70f * wind + 34f * thr + 28f * set
+                p.fEb = 16f * wind + 12f * thr
+                p.nHa = 36f * wind - 16f * thr
+                p.nKb = 48f * wind + 8f * thr
+                p.fHa = -8f * wind
+                p.fKb = 12f + 10f * wind
+                p.lift = 2.4f * wind
+                p.dx = 4.5f * thr
+            }
+            SAnim.PACE -> { // تسكّع قلق: اليدان خلف الظهر، الرأس منخفض، وخطوات قصيرة تذهب وتعود
+                val on = ease(t / 0.34f) * (1f - ease((t - 2.06f) / 0.40f))
+                val ph = w(t, 0.55f)
+                p.nHa = 12f * ph * on; p.fHa = -12f * ph * on
+                p.nKb = 16f * max(0f, sin((t * 0.55f + 0.25f) * TAU)) * on
+                p.fKb = 16f * max(0f, sin((t * 0.55f + 0.75f) * TAU)) * on
+                p.nSa = -58f * on; p.fSa = -60f * on
+                p.nEb = 70f * on; p.fEb = 72f * on
+                p.lean = 10f * on; p.head = 16f * on
+                p.dx = 6f * w(t, 0.17f) * on
+            }
+            SAnim.FLINCH -> { // تفزّع: اندفاع الظهر وذراعان تحجبان الوجه وخطوة تراجع ثم رجفة تهدأ
+                val jolt = ease((t - 0.10f) / 0.07f) * (1f - ease((t - 1.16f) / 0.34f))
+                val tr = w(t, 7.5f) * 0.5f * max(0f, 1f - t / 1.2f)
+                p.lean = -20f * jolt
+                p.rot = -9f * jolt
+                p.head = 12f * jolt
+                p.nSa = 92f * jolt; p.fSa = 86f * jolt
+                p.nEb = 102f * jolt; p.fEb = 98f * jolt
+                p.nHa = (4f + 3f * tr) * jolt; p.fHa = (-18f + 3f * tr) * jolt
+                p.nKb = 20f * jolt; p.fKb = 24f * jolt
+                p.dx = -5f * ease(t / 0.34f) * jolt
+            }
+            SAnim.SITUP -> { // تمرين بطن: يستلقي، ثم يجلس مرتين ببطء وبطيء العودة عند النهاية
+                val down = ease(t / 0.28f) * (1f - ease((t - 2.02f) / 0.30f))
+                val c = max(0f, w(t, 0.8f)); val cr = c * c
+                p.rot = (-90f + 52f * cr) * down
+                p.head = (10f + 8f * cr) * down
+                p.lean = 8f * down
+                p.nSa = (56f + 26f * cr) * down; p.fSa = (58f + 24f * cr) * down
+                p.nEb = (70f - 20f * cr) * down; p.fEb = (72f - 20f * cr) * down
+                p.nHa = (54f - 14f * cr) * down; p.fHa = (56f - 16f * cr) * down
+                p.nKb = (78f - 6f * cr) * down; p.fKb = (76f - 4f * cr) * down
             }
             else -> {} // مكتبة الحركات تُحسب قبل when
         }

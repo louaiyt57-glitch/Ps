@@ -54,7 +54,7 @@ class SceneSheetTest {
     @Test
     fun renderNewSceneSheets() {
         val dir = File("build/preview/scenes")
-        for (k in listOf(31, 33, 40, 41, 42)) sheet(k, File(dir, "scene$k.svg"))
+        for (k in listOf(31, 33, 42, 43, 44, 45)) sheet(k, File(dir, "scene$k.svg"))
         println("SCENES " + dir.absolutePath)
     }
 }
