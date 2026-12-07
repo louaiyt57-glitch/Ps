@@ -41,7 +41,8 @@ class StickSceneTest {
             SAnim.CLIMB, SAnim.PEER, SAnim.SQUAT, SAnim.TWIRL, SAnim.SNEEZE, SAnim.BACKPEDAL,
             SAnim.LEAP, SAnim.HOPSCOTCH, SAnim.TWIST, SAnim.STUMBLE, SAnim.SHOO, SAnim.LIMBO,
             SAnim.SWIM, SAnim.WADE, SAnim.HULA, SAnim.LIMP, SAnim.WINDMILL, SAnim.SKATE,
-            SAnim.CHOP, SAnim.SWEEP, SAnim.PITCH, SAnim.PACE, SAnim.FLINCH, SAnim.SITUP)
+            SAnim.CHOP, SAnim.SWEEP, SAnim.PITCH, SAnim.PACE, SAnim.FLINCH, SAnim.SITUP,
+            SAnim.ROW, SAnim.BOWL, SAnim.HAMMER, SAnim.PANT, SAnim.HOOK, SAnim.CARRY)
         for (a in moves) {
             for (i in 0..40) {
                 StickAnims.apply(a, i * 0.05f, p)

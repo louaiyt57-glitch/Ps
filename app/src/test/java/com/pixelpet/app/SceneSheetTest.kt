@@ -5,9 +5,9 @@ import org.junit.Test
 
 /** يرسم 8 لقطات متتابعة لكل مشهد جديد في ملف SVG واحد للمعاينة. */
 class SceneSheetTest {
-    private val cw = 430f
-    private val ch = 150f
-    private val sc = 0.38f
+    private val cw = 600f
+    private val ch = 210f
+    private val sc = 0.55f
 
     private fun draw(sb: StringBuilder, a: StickActor, ox: Float, oy: Float, xy: FloatArray) {
         StickSolve.solve(a.pose, xy)
@@ -54,7 +54,7 @@ class SceneSheetTest {
     @Test
     fun renderNewSceneSheets() {
         val dir = File("build/preview/scenes")
-        for (k in listOf(31, 33, 42, 43, 44, 45)) sheet(k, File(dir, "scene$k.svg"))
+        for (k in listOf(31, 33, 42, 43, 44, 45, 46, 47, 48)) sheet(k, File(dir, "scene$k.svg"))
         println("SCENES " + dir.absolutePath)
     }
 }
