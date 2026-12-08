@@ -42,7 +42,8 @@ class StickSceneTest {
             SAnim.LEAP, SAnim.HOPSCOTCH, SAnim.TWIST, SAnim.STUMBLE, SAnim.SHOO, SAnim.LIMBO,
             SAnim.SWIM, SAnim.WADE, SAnim.HULA, SAnim.LIMP, SAnim.WINDMILL, SAnim.SKATE,
             SAnim.CHOP, SAnim.SWEEP, SAnim.PITCH, SAnim.PACE, SAnim.FLINCH, SAnim.SITUP,
-            SAnim.ROW, SAnim.BOWL, SAnim.HAMMER, SAnim.PANT, SAnim.HOOK, SAnim.CARRY)
+            SAnim.ROW, SAnim.BOWL, SAnim.HAMMER, SAnim.PANT, SAnim.HOOK, SAnim.CARRY,
+            SAnim.GOLF, SAnim.SERVE, SAnim.DIVE, SAnim.SHOVEL, SAnim.BALANCE, SAnim.YAWN)
         for (a in moves) {
             for (i in 0..40) {
                 StickAnims.apply(a, i * 0.05f, p)
@@ -88,6 +89,28 @@ class StickSceneTest {
                 for (i in 1 until xs.size) {
                     assertTrue("المشهد $k (بذرة $seed): شخصيتان على نفس النقطة x=${xs[i]}", xs[i] - xs[i - 1] > 2f)
                 }
+            }
+        }
+    }
+
+    @Test
+    fun everySceneStartsWithRoomBetweenActors() {
+        // المشهد يبدأ من حيث انتهى سابقه: يجب ألا يبدأ أبداً وشخصيتان ملتصقتان
+        val dt = 1f / 60f
+        for (seed in 1..2) {
+            val d = StickDirector(density = 2f, screenW = 1080, rnd = Random(seed))
+            d.auto = false
+            for (k in 0 until d.sceneCount) {
+                d.playScene(k)
+                val xs = d.actors.map { it.x }.sorted()
+                for (i in 1 until xs.size) {
+                    assertTrue(
+                        "المشهد $k (بذرة $seed) يبدأ وشخصيتان متلاصقتان: فرق ${xs[i] - xs[i - 1]}",
+                        xs[i] - xs[i - 1] > 30f
+                    )
+                }
+                var t = 0f
+                while (d.actors.any { it.busy } && t < 90f) { d.update(dt); t += dt }
             }
         }
     }
