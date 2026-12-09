@@ -197,8 +197,8 @@ class StickDirector(val density: Float, var screenW: Int, private val rnd: Rando
     var auto = true
 
     private val sp get() = 46f * density           // التباعد المريح بين الشخصيات
-    private val SCENE_COUNT = 52                   // 0..51: كل المشاهد بما فيها القتال
-    private val SCENE_SOFT = 52                    // بلا القتال: 12..14 تُستثنى داخل startScene
+    private val SCENE_COUNT = 55                   // 0..54: كل المشاهد بما فيها القتال
+    private val SCENE_SOFT = 55                    // بلا القتال: 12..14 تُستثنى داخل startScene
     /** عدد المشاهد، يقرأه الاختبار كي لا يفوته مشهد جديد. */
     val sceneCount get() = SCENE_COUNT
     private val cx get() = screenW / 2f
@@ -341,6 +341,9 @@ class StickDirector(val density: Float, var screenW: Int, private val rnd: Rando
             49 -> sceneGolf(sh)
             50 -> sceneServe(sh)
             51 -> sceneDive(sh)
+            52 -> sceneSawmill(sh)
+            53 -> sceneSnowball(sh)
+            54 -> scenePlayground(sh)
             else -> sceneBowl(sh)
         }
     }
@@ -1686,16 +1689,18 @@ class StickDirector(val density: Float, var screenW: Int, private val rnd: Rando
         SAnim.ROW to SEmote.NONE, SAnim.BOWL to SEmote.NONE, SAnim.HAMMER to SEmote.NONE,
         SAnim.PANT to SEmote.NONE, SAnim.HOOK to SEmote.NONE, SAnim.CARRY to SEmote.NONE,
         SAnim.GOLF to SEmote.NONE, SAnim.SERVE to SEmote.NONE, SAnim.DIVE to SEmote.NONE,
-        SAnim.SHOVEL to SEmote.NONE, SAnim.BALANCE to SEmote.NONE, SAnim.YAWN to SEmote.NONE
+        SAnim.SHOVEL to SEmote.NONE, SAnim.BALANCE to SEmote.NONE, SAnim.YAWN to SEmote.NONE,
+        SAnim.SAW to SEmote.NONE, SAnim.CHURN to SEmote.NONE, SAnim.SNOWBALL to SEmote.NONE,
+        SAnim.TIGHTROPE to SEmote.NONE, SAnim.FAN to SEmote.NONE, SAnim.DRIBBLE to SEmote.NONE
     ) + (0 until StickMoves.COUNT).map { SAnim.values()[SAnim.M001.ordinal + it] to SEmote.NONE }
 
     /** إيماءات كل طباع: هوية الشخصية تظهر حتى في نقرة عابرة، ومن مكتبة الـ150 ما يناسبها. */
     private val personaGestures: Map<SPersona, List<Pair<SAnim, SEmote>>> = mapOf(
         SPersona.BRAVE to listOf(SAnim.FLEX to SEmote.STAR, SAnim.SALUTE to SEmote.NONE, SAnim.BECKON to SEmote.EXCL, SAnim.VICTORY to SEmote.STAR, SAnim.STOMP to SEmote.NONE, SAnim.M012 to SEmote.NONE, SAnim.M114 to SEmote.NONE, SAnim.HOIST to SEmote.NONE, SAnim.CARTWHEEL to SEmote.NONE, SAnim.CLIMB to SEmote.NONE, SAnim.LEAP to SEmote.NONE, SAnim.WADE to SEmote.NONE, SAnim.PITCH to SEmote.NONE, SAnim.HAMMER to SEmote.NONE, SAnim.CARRY to SEmote.NONE, SAnim.DIVE to SEmote.NONE, SAnim.SERVE to SEmote.NONE),
-        SPersona.SHY to listOf(SAnim.WAVE to SEmote.NONE, SAnim.BOW to SEmote.NONE, SAnim.POINT to SEmote.QUEST, SAnim.TIRED to SEmote.NONE, SAnim.DUCK to SEmote.NONE, SAnim.M061 to SEmote.NONE, SAnim.M058 to SEmote.NONE, SAnim.DUSTOFF to SEmote.NONE, SAnim.TIPTOE to SEmote.NONE, SAnim.SHIVER to SEmote.NONE, SAnim.CRAWL to SEmote.NONE, SAnim.PEER to SEmote.NONE, SAnim.BACKPEDAL to SEmote.NONE, SAnim.STUMBLE to SEmote.NONE, SAnim.LIMP to SEmote.NONE, SAnim.FLINCH to SEmote.NONE, SAnim.PANT to SEmote.NONE, SAnim.HOOK to SEmote.NONE, SAnim.YAWN to SEmote.NONE, SAnim.BALANCE to SEmote.NONE),
-        SPersona.JOVIAL to listOf(SAnim.DANCE to SEmote.NOTE, SAnim.LAUGH to SEmote.NONE, SAnim.CHEER to SEmote.STAR, SAnim.KISS to SEmote.HEART, SAnim.MARCH to SEmote.NONE, SAnim.ROLL to SEmote.NONE, SAnim.M025 to SEmote.NONE, SAnim.M035 to SEmote.NONE, SAnim.ROPE to SEmote.NONE, SAnim.PUSHUP to SEmote.NONE, SAnim.SKIP to SEmote.NONE, SAnim.CARTWHEEL to SEmote.NONE, SAnim.TWIRL to SEmote.NONE, SAnim.SNEEZE to SEmote.NONE, SAnim.HOPSCOTCH to SEmote.NONE, SAnim.HULA to SEmote.NONE, SAnim.SWIM to SEmote.NONE, SAnim.SITUP to SEmote.NONE, SAnim.ROW to SEmote.NONE, SAnim.BOWL to SEmote.NONE, SAnim.SHOVEL to SEmote.NONE, SAnim.BALANCE to SEmote.NONE, SAnim.DIVE to SEmote.NONE),
-        SPersona.COOL to listOf(SAnim.PEACE to SEmote.SPARK, SAnim.SALUTE to SEmote.NONE, SAnim.THUMBS to SEmote.CHECK, SAnim.BOW to SEmote.NONE, SAnim.STRETCH to SEmote.NONE, SAnim.TOSS to SEmote.NONE, SAnim.M081 to SEmote.NONE, SAnim.M122 to SEmote.NONE, SAnim.KNEEL to SEmote.NONE, SAnim.KNOCK to SEmote.NONE, SAnim.SQUAT to SEmote.NONE, SAnim.TWIST to SEmote.NONE, SAnim.LIMBO to SEmote.NONE, SAnim.WINDMILL to SEmote.NONE, SAnim.SKATE to SEmote.NONE, SAnim.PACE to SEmote.NONE, SAnim.CARRY to SEmote.NONE, SAnim.HOOK to SEmote.NONE, SAnim.GOLF to SEmote.NONE, SAnim.SERVE to SEmote.NONE),
-        SPersona.GRUMPY to listOf(SAnim.SHRUG to SEmote.QUEST, SAnim.FACEPALM to SEmote.NONE, SAnim.TENSE to SEmote.NONE, SAnim.STOP to SEmote.EXCL, SAnim.M052 to SEmote.NONE, SAnim.M055 to SEmote.NONE, SAnim.SCRATCH to SEmote.NONE, SAnim.PULL to SEmote.NONE, SAnim.HOIST to SEmote.NONE, SAnim.SHIVER to SEmote.NONE, SAnim.SNEEZE to SEmote.NONE, SAnim.SHOO to SEmote.NONE, SAnim.WADE to SEmote.NONE, SAnim.CHOP to SEmote.NONE, SAnim.SWEEP to SEmote.NONE, SAnim.HAMMER to SEmote.NONE, SAnim.PANT to SEmote.NONE, SAnim.YAWN to SEmote.NONE, SAnim.SHOVEL to SEmote.NONE)
+        SPersona.SHY to listOf(SAnim.WAVE to SEmote.NONE, SAnim.BOW to SEmote.NONE, SAnim.POINT to SEmote.QUEST, SAnim.TIRED to SEmote.NONE, SAnim.DUCK to SEmote.NONE, SAnim.M061 to SEmote.NONE, SAnim.M058 to SEmote.NONE, SAnim.DUSTOFF to SEmote.NONE, SAnim.TIPTOE to SEmote.NONE, SAnim.SHIVER to SEmote.NONE, SAnim.CRAWL to SEmote.NONE, SAnim.PEER to SEmote.NONE, SAnim.BACKPEDAL to SEmote.NONE, SAnim.STUMBLE to SEmote.NONE, SAnim.LIMP to SEmote.NONE, SAnim.FLINCH to SEmote.NONE, SAnim.PANT to SEmote.NONE, SAnim.HOOK to SEmote.NONE, SAnim.YAWN to SEmote.NONE, SAnim.BALANCE to SEmote.NONE, SAnim.FAN to SEmote.NONE, SAnim.TIGHTROPE to SEmote.NONE),
+        SPersona.JOVIAL to listOf(SAnim.DANCE to SEmote.NOTE, SAnim.LAUGH to SEmote.NONE, SAnim.CHEER to SEmote.STAR, SAnim.KISS to SEmote.HEART, SAnim.MARCH to SEmote.NONE, SAnim.ROLL to SEmote.NONE, SAnim.M025 to SEmote.NONE, SAnim.M035 to SEmote.NONE, SAnim.ROPE to SEmote.NONE, SAnim.PUSHUP to SEmote.NONE, SAnim.SKIP to SEmote.NONE, SAnim.CARTWHEEL to SEmote.NONE, SAnim.TWIRL to SEmote.NONE, SAnim.SNEEZE to SEmote.NONE, SAnim.HOPSCOTCH to SEmote.NONE, SAnim.HULA to SEmote.NONE, SAnim.SWIM to SEmote.NONE, SAnim.SITUP to SEmote.NONE, SAnim.ROW to SEmote.NONE, SAnim.BOWL to SEmote.NONE, SAnim.SHOVEL to SEmote.NONE, SAnim.BALANCE to SEmote.NONE, SAnim.DIVE to SEmote.NONE, SAnim.DRIBBLE to SEmote.NONE, SAnim.SNOWBALL to SEmote.NONE, SAnim.CHURN to SEmote.NONE),
+        SPersona.COOL to listOf(SAnim.PEACE to SEmote.SPARK, SAnim.SALUTE to SEmote.NONE, SAnim.THUMBS to SEmote.CHECK, SAnim.BOW to SEmote.NONE, SAnim.STRETCH to SEmote.NONE, SAnim.TOSS to SEmote.NONE, SAnim.M081 to SEmote.NONE, SAnim.M122 to SEmote.NONE, SAnim.KNEEL to SEmote.NONE, SAnim.KNOCK to SEmote.NONE, SAnim.SQUAT to SEmote.NONE, SAnim.TWIST to SEmote.NONE, SAnim.LIMBO to SEmote.NONE, SAnim.WINDMILL to SEmote.NONE, SAnim.SKATE to SEmote.NONE, SAnim.PACE to SEmote.NONE, SAnim.CARRY to SEmote.NONE, SAnim.HOOK to SEmote.NONE, SAnim.GOLF to SEmote.NONE, SAnim.SERVE to SEmote.NONE, SAnim.DRIBBLE to SEmote.NONE, SAnim.TIGHTROPE to SEmote.NONE),
+        SPersona.GRUMPY to listOf(SAnim.SHRUG to SEmote.QUEST, SAnim.FACEPALM to SEmote.NONE, SAnim.TENSE to SEmote.NONE, SAnim.STOP to SEmote.EXCL, SAnim.M052 to SEmote.NONE, SAnim.M055 to SEmote.NONE, SAnim.SCRATCH to SEmote.NONE, SAnim.PULL to SEmote.NONE, SAnim.HOIST to SEmote.NONE, SAnim.SHIVER to SEmote.NONE, SAnim.SNEEZE to SEmote.NONE, SAnim.SHOO to SEmote.NONE, SAnim.WADE to SEmote.NONE, SAnim.CHOP to SEmote.NONE, SAnim.SWEEP to SEmote.NONE, SAnim.HAMMER to SEmote.NONE, SAnim.PANT to SEmote.NONE, SAnim.YAWN to SEmote.NONE, SAnim.SHOVEL to SEmote.NONE, SAnim.SAW to SEmote.NONE, SAnim.CHURN to SEmote.NONE)
     )
 
     /** نقرة على شخصية: تحيّيك بإشارة موجّهة إليك بحسب طباعه، وجار يلتفت إليها. */
@@ -1850,6 +1855,106 @@ class StickDirector(val density: Float, var screenW: Int, private val rnd: Rando
         diver.call { fx.splash(diver.x, 0.6f, water) }
         sh.forEach { it.play(SAnim.CHEER, 1.4f) }
         watcher.call { fx.rays(splashAt, chest(), water, 1.0f); fx.screenFlash(0.03f, 0.09f, water) }
+    }
+
+    /** منشرة: اثنان ينشران الخشب بازدواج، وحامل الألواح، ومن يروّح عن نفسه، ومن انتهك من التعب. */
+    private fun sceneSawmill(sh: List<StickActor>) {
+        val order = sh.sortedBy { it.x }
+        val sawA = order[0]
+        val sawB = order[1]
+        val carrier = order[2]
+        val fan = order[3]
+        val tired = order[4]
+        val wood = Color.parseColor("#D7B899")
+        val ax = clampX(cx - 200f * density)
+        val bx = clampX(cx - 104f * density)
+        val carryX = clampX(cx - 4f * density)
+        val fanX = clampX(cx + 96f * density)
+        val tiredX = clampX(cx + 196f * density)
+        sawA.go(ax); sawA.face(bx)
+        sawB.go(bx); sawB.face(bx + 120f * density)
+        carrier.go(carryX); carrier.face(ax)
+        fan.go(fanX); fan.face(ax)
+        tired.go(tiredX); tired.face(ax)
+        sh.forEach { it.wait(0.24f) }
+        // مواضع النشارة من نقاط ثابتة محسوبة قبل الحركة لا من x لحظة البناء
+        sawA.sync("saw", 2); sawB.sync("saw", 2)
+        sawA.play(SAnim.SAW, 2.3f, SEmote.NONE)
+        sawB.play(SAnim.SAW, 2.3f, SEmote.NONE)
+        sawA.call { fx.dustCloud(ax + 30f * density, 0.45f, wood) }
+        sawB.call { fx.dustCloud(bx + 30f * density, 0.45f, wood) }
+        carrier.play(SAnim.CARRY, 1.6f, SEmote.NONE)
+        carrier.call { fx.dustCloud(carryX, 0.5f, wood) }
+        fan.play(SAnim.FAN, 2.0f, SEmote.NONE)
+        tired.play(SAnim.PANT, 1.8f, SEmote.NONE)
+        sawA.play(SAnim.SAW, 1.4f, SEmote.NONE)
+        sawB.play(SAnim.SAW, 1.4f, SEmote.NONE)
+        tired.play(SAnim.DUSTOFF, 0.9f, SEmote.NONE)
+        sh.forEach { it.play(SAnim.CHEER, 1.4f, SEmote.NONE) }
+        sawA.call { fx.rays(bx + 20f * density, chest(), gold, 1.0f); fx.screenFlash(0.02f, 0.08f, gold) }
+    }
+
+    /** كرة ثلج: ثلاثة يقذفون معاً، والاثنان المقابلان ينحنيان ويتفاديان، ثم يضحك الجميع. */
+    private fun sceneSnowball(sh: List<StickActor>) {
+        val order = sh.sortedBy { it.x }
+        val throwers = order.take(3)
+        val duck = order[3]
+        val hit = order[4]
+        val snow = Color.parseColor("#E1F5FE")
+        val throwSpots = listOf(
+            clampX(cx - 220f * density),
+            clampX(cx - 130f * density),
+            clampX(cx - 40f * density)
+        )
+        val duckX = clampX(cx + 110f * density)
+        val hitX = clampX(cx + 210f * density)
+        placeByOrder(throwers, throwSpots, cx + 260f * density)
+        duck.go(duckX); duck.face(cx - 300f * density)
+        hit.go(hitX); hit.face(cx - 300f * density)
+        sh.forEach { it.wait(0.26f) }
+        throwers.forEachIndexed { i, a ->
+            a.play(SAnim.SNOWBALL, 2.2f, SEmote.NONE)
+            // نقطة الانفجار فوق المدافع مباشرة، محسوبة مسبقاً
+            a.call { fx.burst(duckX + 14f * density, chest() * 1.1f, snow, 0.8f) }
+            a.call { fx.dustCloud(duckX + 10f * density, 0.4f, snow) }
+        }
+        duck.play(SAnim.DUCK, 0.9f, SEmote.NONE)
+        hit.play(SAnim.FLINCH, 0.8f, SEmote.NONE)
+        hit.call { fx.screenFlash(0.03f, 0.09f, snow); fx.groundWave(hitX, 60f * density, snow) }
+        hit.play(SAnim.DUSTOFF, 0.9f, SEmote.NONE)
+        duck.play(SAnim.GETUP, 0.6f, SEmote.NONE)
+        throwers.forEach { it.play(SAnim.CHEER, 1.4f, SEmote.NONE) }
+        duck.play(SAnim.LAUGH, 1.6f, SEmote.NONE)
+        hit.play(SAnim.LAUGH, 1.6f, SEmote.NONE)
+        throwers.first().call { fx.rays(cx, chest(), snow, 1.0f); fx.screenFlash(0.02f, 0.08f, gold) }
+    }
+
+    /** ساحة ألعاب: واحد ينطط كرة، وواحد يمشي على حافة منخفضة، وثلاثة يتفرجون ويصفقون. */
+    private fun scenePlayground(sh: List<StickActor>) {
+        val order = sh.sortedBy { it.x }
+        val dribbler = order[0]
+        val walker = order[1]
+        val watchers = order.drop(2)
+        val court = Color.parseColor("#FFB74D")
+        val dx = clampX(cx - 200f * density)
+        val wx = clampX(cx + 10f * density)
+        dribbler.go(dx); dribbler.face(wx)
+        walker.go(wx); walker.face(wx + 120f * density)
+        val spots = watchers.indices.map { clampX(cx + 96f * density + it * 96f * density) }
+        placeByOrder(watchers, spots, wx)
+        sh.forEach { it.wait(0.24f) }
+        dribbler.play(SAnim.DRIBBLE, 2.4f, SEmote.NONE)
+        dribbler.call { fx.dustCloud(dx + 16f * density, 0.3f, court) }
+        walker.play(SAnim.TIGHTROPE, 2.6f, SEmote.NONE)
+        watchers.forEachIndexed { i, a ->
+            a.wait(0.14f * i)
+            a.play(SAnim.PEER, 1.0f, SEmote.NONE)
+        }
+        watchers.forEach { it.play(SAnim.CLAP, 1.4f, SEmote.NONE) }
+        dribbler.play(SAnim.CHEER, 1.4f, SEmote.NONE)
+        walker.play(SAnim.BALANCE, 1.2f, SEmote.NONE)
+        watchers.first().call { fx.rays(wx, chest(), gold, 1.0f) }
+        sh.forEach { it.play(SAnim.CHEER, 1.4f, SEmote.NONE) }
     }
 
     fun onDrop(i: Int) {

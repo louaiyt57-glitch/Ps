@@ -43,6 +43,8 @@ enum class SAnim(val front: Boolean = false, val loop: Boolean = true, val snapp
     // ── دفعة جديدة: غولف وإرسال ودخول ماء ومشية سلطعون وتوازن وتثاؤب ──
     GOLF(false, false, true), SERVE(false, false, true), DIVE(false, false, true),
     SHOVEL, BALANCE, YAWN,
+    // ── دفعة جديدة: منشار وخضّ لبن وكرة ثلج وحبل مشدود ومروحة وتنطيط كرة ──
+    SAW, CHURN, SNOWBALL(false, false, true), TIGHTROPE, FAN, DRIBBLE,
     // ── مكتبة 150 حركة: 30 إيماءة ذراع × 5 وقفات (المنطق في StickMoves.kt) ──
     M001(false, false, true), M002(false, false, true), M003(false, false, true), M004(false, false, true), M005(false, false, true),
     M006(false, false, true), M007(false, false, true), M008(false, false, true), M009(false, false, true), M010(false, false, true),
@@ -1150,6 +1152,81 @@ object StickAnims {
                 p.nKb = (4f + 8f * up) * on; p.fKb = (4f + 8f * up) * on
                 p.lift = 2.2f * up * on
                 p.dx = 1.4f * arch * on
+            }
+            SAnim.SAW -> { // منشار: وقفة متباعدة، الذراعان تدفعان المنشار أماماً وتشدّانه إلى الصدر، والجذع يتأرجح معه
+                val on = ease(t / 0.26f) * (1f - ease((t - 2.02f) / 0.34f))
+                val s = w(t, 0.70f)                  // +1 دفع أماماً، -1 شدّ إلى الصدر
+                val push = (s + 1f) * 0.5f
+                p.lean = (10f + 16f * push) * on
+                p.head = (2f + 6f * push) * on
+                p.nSa = (46f + 46f * push) * on; p.fSa = (44f + 44f * push) * on
+                p.nEb = (74f - 58f * push) * on; p.fEb = (72f - 56f * push) * on
+                p.nHa = 24f * on; p.fHa = -14f * on
+                p.nKb = (20f + 6f * push) * on; p.fKb = 12f * on
+                p.dx = 2.0f * push * on
+            }
+            SAnim.CHURN -> { // خضّ اللبن: اليدان معاً على المدقة تنزلان من عند الوجه إلى الخصر، والركبتان تنثنيان مع النزلة
+                val on = ease(t / 0.28f) * (1f - ease((t - 2.04f) / 0.34f))
+                val ph = w(t, 0.55f)
+                val down = (ph + 1f) * 0.5f          // 1 = المدقة في القاع
+                p.lean = (8f + 10f * down) * on
+                p.head = (4f + 6f * down) * on
+                p.nSa = (78f - 34f * down) * on; p.fSa = (76f - 34f * down) * on
+                p.nEb = (86f - 56f * down) * on; p.fEb = (84f - 54f * down) * on
+                p.nKb = (8f + 16f * down) * on; p.fKb = (8f + 16f * down) * on
+                p.nHa = 4f * down * on; p.fHa = -4f * down * on
+                p.dx = 0.8f * down * on
+            }
+            SAnim.SNOWBALL -> { // كرة ثلج: ينحني يجمع الثلج ويكوّره عند صدره، ثم يرفعه خلف رأسه ويقذفه بكل جسده
+                val on = ease(t / 0.24f) * (1f - ease((t - 2.14f) / 0.34f))
+                val scoop = ease((t - 0.06f) / 0.34f) * (1f - ease((t - 0.62f) / 0.18f))
+                val pack = ease((t - 0.62f) / 0.20f) * (1f - ease((t - 1.02f) / 0.16f))
+                val wind = ease((t - 1.02f) / 0.22f) * (1f - ease((t - 1.42f) / 0.10f))
+                val hurl = ease((t - 1.42f) / 0.14f) * (1f - ease((t - 1.90f) / 0.30f))
+                p.lean = (46f * scoop + 20f * pack - 18f * wind + 30f * hurl) * on
+                p.head = (-8f * scoop + 6f * pack - 12f * wind - 10f * hurl) * on
+                p.nSa = (34f * scoop + 84f * pack + 150f * wind + 40f * hurl) * on
+                p.fSa = (30f * scoop + 78f * pack + 132f * wind + 68f * hurl) * on
+                p.nEb = (30f * scoop + 100f * pack + 96f * wind + 8f * hurl) * on
+                p.fEb = (26f * scoop + 96f * pack + 84f * wind + 30f * hurl) * on
+                p.nHa = 10f * scoop * on; p.fHa = -8f * scoop * on
+                p.nKb = (30f * scoop + 8f * pack) * on; p.fKb = 16f * scoop * on
+                p.dx = (2f * scoop - 5f * hurl) * on
+            }
+            SAnim.TIGHTROPE -> { // حبل مشدود: ذراعان ممدودتان للتوزان، خطوات حذرة قصيرة، والجسم يترنح ويصحّح نفسه
+                val on = ease(t / 0.34f) * (1f - ease((t - 2.24f) / 0.36f))
+                val ph = w(t, 0.34f)
+                val sway = w(t, 0.17f)
+                p.nSa = (86f + 5f * sway) * on; p.fSa = (86f - 5f * sway) * on
+                p.nEb = (-8f + 3f * sway) * on; p.fEb = (-8f - 3f * sway) * on
+                p.nHa = 7f * max(0f, ph) * on; p.fHa = -7f * max(0f, -ph) * on
+                p.nKb = (4f + 24f * max(0f, ph)) * on; p.fKb = (4f + 24f * max(0f, -ph)) * on
+                p.lean = (2f + 3f * sway) * on; p.rot = 5f * sway * on
+                p.head = -4f * on
+                p.dx = 1.8f * ph * on
+            }
+            SAnim.FAN -> { // مروحة: يد تلوّح قرب الوجه بحركة سريعة، الرأس يسند للخلف، واليد الأخرى على الخصر
+                val on = ease(t / 0.30f) * (1f - ease((t - 2.06f) / 0.34f))
+                val ph = w(t, 1.60f)
+                val lift = ease((t - 0.08f) / 0.36f) * (1f - ease((t - 1.86f) / 0.36f))
+                p.nSa = (16f + 82f * lift + 6f * ph * lift) * on
+                p.nEb = (14f + 58f * lift - 16f * ph * lift) * on
+                p.fSa = (18f + 6f * lift) * on; p.fEb = (70f * lift) * on
+                p.head = -10f * lift * on
+                p.lean = (-4f * lift) * on
+                p.nKb = (4f + 4f * lift) * on; p.fKb = (4f + 4f * lift) * on
+            }
+            SAnim.DRIBBLE -> { // تنطيط كرة: انحناء خفيف ويد تدفع الكرة إلى الأرض بإيقاع سريع، والجسم يهبط مع كل دفعة
+                val on = ease(t / 0.24f) * (1f - ease((t - 2.0f) / 0.32f))
+                val ph = w(t, 1.30f)
+                val push = (ph + 1f) * 0.5f
+                p.lean = (14f + 8f * push) * on
+                p.head = 8f * on
+                p.nSa = (52f - 24f * push) * on; p.nEb = (28f - 16f * push) * on
+                p.fSa = 30f * on; p.fEb = 46f * on
+                p.nHa = 8f * on; p.fHa = -8f * on
+                p.nKb = (14f + 14f * push) * on; p.fKb = (12f + 14f * push) * on
+                p.dx = 0.8f * push * on
             }
             else -> {} // مكتبة الحركات تُحسب قبل when
         }
