@@ -35,7 +35,7 @@ class SceneSheetTest {
         val cols = 2
         val rows = (times.size + cols - 1) / cols
         val sb = StringBuilder()
-        sb.append("<svg xmlns='http://www.w3.org/2000/svg' width='${(cw * cols).toInt()}' height='${(ch * rows).toInt()}'>")
+        sb.append("<svg xmlns='http://www.w3.org/2000/svg' width='100%' viewBox='0 0 ${(cw * cols).toInt()} ${(ch * rows).toInt()}'>")
         sb.append("<rect width='100%' height='100%' fill='#1E1E24'/>")
         val xy = FloatArray(StickSolve.N * 2)
         var t = 0f

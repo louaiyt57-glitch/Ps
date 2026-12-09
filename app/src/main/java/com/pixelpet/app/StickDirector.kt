@@ -1937,10 +1937,12 @@ class StickDirector(val density: Float, var screenW: Int, private val rnd: Rando
         val watchers = order.drop(2)
         val court = Color.parseColor("#FFB74D")
         val dx = clampX(cx - 200f * density)
-        val wx = clampX(cx + 10f * density)
+        // المتفرجون يُرصّون من الحافة اليمنى إلى الداخل، فلا تتلاصق شخصيتان عند حدّ الشاشة
+        val gap = if (sp * 1.6f > 64f * density) sp * 1.6f else 64f * density
+        val wx = clampX(hi() - gap * 2.6f - 96f * density)
         dribbler.go(dx); dribbler.face(wx)
         walker.go(wx); walker.face(wx + 120f * density)
-        val spots = watchers.indices.map { clampX(cx + 96f * density + it * 96f * density) }
+        val spots = watchers.indices.map { clampX(hi() - gap * (2 - it)) }
         placeByOrder(watchers, spots, wx)
         sh.forEach { it.wait(0.24f) }
         dribbler.play(SAnim.DRIBBLE, 2.4f, SEmote.NONE)
