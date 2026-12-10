@@ -45,6 +45,8 @@ enum class SAnim(val front: Boolean = false, val loop: Boolean = true, val snapp
     SHOVEL, BALANCE, YAWN,
     // ── دفعة جديدة: منشار وخضّ لبن وكرة ثلج وحبل مشدود ومروحة وتنطيط كرة ──
     SAW, CHURN, SNOWBALL(false, false, true), TIGHTROPE, FAN, DRIBBLE,
+    // ── دفعة جديدة: تنطيط بالركبة وعدْو جواد وشدّ ثقيل وقفزة مضمومة ودهان وفرملة ──
+    JUGGLE, GALLOP, DRAG, TUCK(false, false), PAINT, BRAKE(false, false, true),
     // ── مكتبة 150 حركة: 30 إيماءة ذراع × 5 وقفات (المنطق في StickMoves.kt) ──
     M001(false, false, true), M002(false, false, true), M003(false, false, true), M004(false, false, true), M005(false, false, true),
     M006(false, false, true), M007(false, false, true), M008(false, false, true), M009(false, false, true), M010(false, false, true),
@@ -1227,6 +1229,90 @@ object StickAnims {
                 p.nHa = 8f * on; p.fHa = -8f * on
                 p.nKb = (14f + 14f * push) * on; p.fKb = (12f + 14f * push) * on
                 p.dx = 0.8f * push * on
+            }
+            SAnim.JUGGLE -> { // تنطيط بالركبة: ركبة ترتفع وتضرب الكرة، اليدان مفتوحتان للتوازن، والرأس يتابع الكرة
+                val on = ease(t / 0.26f) * (1f - ease((t - 2.0f) / 0.34f))
+                val ph = w(t, 0.95f)
+                val up = max(0f, ph); val dn = max(0f, -ph)
+                p.lean = (3f + 5f * max(up, dn)) * on
+                p.head = 18f * on
+                p.nHa = (6f + 68f * up) * on; p.nKb = (24f + 50f * up) * on
+                p.fHa = (6f + 68f * dn) * on; p.fKb = (24f + 50f * dn) * on
+                p.nSa = (24f + 10f * up) * on; p.fSa = (24f + 10f * dn) * on
+                p.nEb = 34f * on; p.fEb = 34f * on
+                p.lift = 3.0f * max(up, dn) * on
+                p.dx = 0.6f * ph * on
+            }
+            SAnim.GALLOP -> { // عدْو الجواد: قفزات متتابعة، الذراعان تتحركان معاً، قدم تندفع أماماً والأخرى تدفع خلفاً
+                val on = ease(t / 0.24f) * (1f - ease((t - 2.04f) / 0.34f))
+                val ph = w(t, 1.25f)
+                val bob = sin(t * 1.25f * TAU)
+                p.lean = (20f + 4f * ph) * on
+                p.head = -8f * on
+                p.nHa = (48f * ph + 4f) * on; p.fHa = (-40f * ph + 4f) * on
+                p.nKb = (14f + 56f * max(0f, ph)) * on; p.fKb = (14f + 56f * max(0f, -ph)) * on
+                p.nSa = (16f - 40f * ph) * on; p.fSa = (16f - 40f * ph) * on
+                p.nEb = 68f * on; p.fEb = 68f * on
+                p.lift = 7f * max(0f, bob) * on
+            }
+            SAnim.DRAG -> { // شدّ ثقيل إلى الخلف: الجسم مائل للخلف والذراعان مشدودتان خلفاً، وخطوات تراجع تُدفع بالأرض
+                val on = ease(t / 0.30f) * (1f - ease((t - 2.06f) / 0.34f))
+                val ph = w(t, 1.05f)
+                p.lean = (-20f - 3f * ph) * on
+                p.head = 10f * on
+                p.nSa = (-58f + 6f * ph) * on; p.fSa = (-54f + 6f * ph) * on
+                p.nEb = 8f * on; p.fEb = 8f * on
+                p.nHa = (-14f + 16f * ph) * on; p.fHa = (-14f - 16f * ph) * on
+                p.nKb = (10f + 26f * max(0f, -ph)) * on; p.fKb = (10f + 26f * max(0f, ph)) * on
+                p.dx = -1.2f * (1f + ph) * on
+            }
+            SAnim.TUCK -> { // قفزة مضمومة: انحناء وتحفّز، اندفاع والركبتان إلى الصدر والذراعان تعانقان، ثم هبوط
+                val on = ease(t / 0.22f) * (1f - ease((t - 2.06f) / 0.34f))
+                val crouch = ease((t - 0.06f) / 0.24f) * (1f - ease((t - 0.44f) / 0.12f))
+                val air = ease((t - 0.44f) / 0.14f) * (1f - ease((t - 1.06f) / 0.16f))
+                val land = ease((t - 1.06f) / 0.10f) * (1f - ease((t - 1.42f) / 0.28f))
+                val arc = sin(3.1416f * ((t - 0.44f) / 0.62f).coerceIn(0f, 1f))
+                p.lift = (2f * crouch + 30f * arc) * on
+                p.lean = (30f * crouch + 26f * air + 22f * land) * on
+                p.head = (8f * crouch + 14f * air + 6f * land) * on
+                p.nHa = (8f + 30f * crouch + 86f * air + 14f * land) * on
+                p.fHa = (-8f + 30f * crouch + 84f * air + 14f * land) * on
+                p.nKb = (6f + 44f * crouch + 62f * air + 38f * land) * on
+                p.fKb = (6f + 42f * crouch + 60f * air + 38f * land) * on
+                p.nSa = (10f + 26f * crouch + 74f * air + 30f * land) * on
+                p.fSa = (8f + 24f * crouch + 70f * air + 28f * land) * on
+                p.nEb = (16f + 34f * crouch + 96f * air + 30f * land) * on
+                p.fEb = (14f + 32f * crouch + 92f * air + 30f * land) * on
+                p.dx = 6f * ease((t - 0.44f) / 0.62f) * on
+            }
+            SAnim.PAINT -> { // دهان: الذراع تمتد إلى أعلى الجدار وتنزل بضربة فرشاة طويلة، والجسم يصعد على أطراف الأصابع
+                val on = ease(t / 0.26f) * (1f - ease((t - 2.04f) / 0.32f))
+                val ph = w(t, 0.66f)
+                val up = (ph + 1f) * 0.5f
+                p.lean = (6f - 3f * up) * on
+                p.head = (-4f + 14f * up) * on
+                p.nSa = (54f + 76f * up) * on; p.nEb = (52f - 30f * up) * on
+                p.fSa = 18f * on; p.fEb = 70f * on
+                p.nHa = 6f * on; p.fHa = -6f * on
+                p.nKb = (6f + 6f * up) * on; p.fKb = (10f - 4f * up) * on
+                p.lift = 2.2f * up * on
+                p.dx = 1.0f * (1f - up) * on
+            }
+            SAnim.BRAKE -> { // فرملة: ميل للخلف والذراعان تندفعان أماماً، ساق تمتد للأمام والأخرى تنثني خلفاً حتى الوقوف
+                val on = ease(t / 0.18f) * (1f - ease((t - 1.86f) / 0.34f))
+                val skid = ease((t - 0.06f) / 0.16f) * (1f - ease((t - 1.10f) / 0.30f))
+                val settle = ease((t - 1.24f) / 0.24f) * (1f - ease((t - 1.80f) / 0.24f))
+                p.lean = (-22f * skid + 2f * settle) * on
+                p.rot = -6f * skid * on
+                p.head = (-10f * skid + 4f * settle) * on
+                p.nSa = (12f + 96f * skid + 8f * settle) * on
+                p.fSa = (10f + 84f * skid + 6f * settle) * on
+                p.nEb = (18f - 6f * skid) * on
+                p.fEb = (16f - 4f * skid) * on
+                p.nHa = (8f + 44f * skid + 6f * settle) * on; p.nKb = (10f + 6f * settle) * on
+                p.fHa = (-10f - 28f * skid) * on; p.fKb = (12f + 64f * skid + 6f * settle) * on
+                p.lift = 1.5f * skid * on
+                p.dx = (-3f * skid + 1.2f * settle) * on
             }
             else -> {} // مكتبة الحركات تُحسب قبل when
         }
