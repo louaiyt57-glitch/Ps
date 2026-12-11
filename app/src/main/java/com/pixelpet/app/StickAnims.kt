@@ -47,6 +47,8 @@ enum class SAnim(val front: Boolean = false, val loop: Boolean = true, val snapp
     SAW, CHURN, SNOWBALL(false, false, true), TIGHTROPE, FAN, DRIBBLE,
     // ── دفعة جديدة: تنطيط بالركبة وعدْو جواد وشدّ ثقيل وقفزة مضمومة ودهان وفرملة ──
     JUGGLE, GALLOP, DRAG, TUCK(false, false), PAINT, BRAKE(false, false, true),
+    // ── دفعة جديدة: بذر ونحت والتقاط من الأرض ورفرفة ومسح الأرضية وتحريك قدر ──
+    SOW, CHISEL(false, false, true), SCOOP(false, false), FLAP, MOP, STIR,
     // ── مكتبة 150 حركة: 30 إيماءة ذراع × 5 وقفات (المنطق في StickMoves.kt) ──
     M001(false, false, true), M002(false, false, true), M003(false, false, true), M004(false, false, true), M005(false, false, true),
     M006(false, false, true), M007(false, false, true), M008(false, false, true), M009(false, false, true), M010(false, false, true),
@@ -1313,6 +1315,82 @@ object StickAnims {
                 p.fHa = (-10f - 28f * skid) * on; p.fKb = (12f + 64f * skid + 6f * settle) * on
                 p.lift = 1.5f * skid * on
                 p.dx = (-3f * skid + 1.2f * settle) * on
+            }
+            SAnim.SOW -> { // بذر: انحناء فوق الأرض، اليد تنثر الحبّ في قوس عريض من الخصر إلى أمام الوجه، والأخرى تحمل الكيس، وخطوات صغيرة
+                val on = ease(t / 0.26f) * (1f - ease((t - 2.06f) / 0.34f))
+                val ph = w(t, 0.72f)
+                val arc = (ph + 1f) * 0.5f
+                p.lean = (22f + 4f * arc) * on
+                p.head = (12f + 7f * arc) * on
+                p.nSa = (34f + 94f * arc) * on; p.nEb = (48f - 32f * arc) * on
+                p.fSa = 24f * on; p.fEb = 104f * on
+                p.nHa = (5f + 9f * max(0f, ph)) * on; p.fHa = (-5f - 9f * max(0f, -ph)) * on
+                p.nKb = (10f + 12f * max(0f, -ph)) * on; p.fKb = (10f + 12f * max(0f, ph)) * on
+                p.lift = 1.4f * abs(ph) * on
+                p.dx = 1.6f * ph * on
+            }
+            SAnim.CHISEL -> { // نحت: انحناء على الحجر، يد تثبّت الإزميل منخفضاً ويد تنقر عليه بمطرقة صغيرة، والجذع يرتدّ مع كل نقرة
+                val on = ease(t / 0.26f) * (1f - ease((t - 2.08f) / 0.34f))
+                val beat = w(t, 2.10f)
+                val tap = max(0f, beat)
+                val back = max(0f, -beat)
+                p.lean = (26f + 2.5f * tap * tap) * on
+                p.head = (15f + 3f * tap * tap) * on
+                p.nSa = (44f + 40f * back) * on; p.nEb = (70f - 26f * tap) * on
+                p.fSa = 30f * on; p.fEb = 16f * on
+                p.nHa = 12f * on; p.fHa = -10f * on
+                p.nKb = 16f * on; p.fKb = 12f * on
+                p.dx = 0.6f * tap * on
+            }
+            SAnim.SCOOP -> { // التقاط من الأرض: انحناء عميق ويد تنزل إلى الأرض تلتقط شيئاً، ثم ارتفاع واليد تُقرّبه من الصدر للنظر إليه
+                val on = ease(t / 0.22f) * (1f - ease((t - 2.02f) / 0.34f))
+                val down = ease((t - 0.08f) / 0.30f) * (1f - ease((t - 0.76f) / 0.18f))
+                val up = ease((t - 0.86f) / 0.34f) * (1f - ease((t - 1.94f) / 0.30f))
+                p.lean = (52f * down + 6f * up) * on
+                p.head = (18f * down - 4f * up) * on
+                p.nSa = (26f * down + 58f * up + 4f) * on
+                p.nEb = (6f * down + 84f * up) * on
+                p.fSa = (30f * down + 12f * up) * on; p.fEb = (54f * down + 6f * up) * on
+                p.nHa = (-14f * down + 4f * up) * on; p.fHa = (16f * down) * on
+                p.nKb = (58f * down + 6f * up) * on; p.fKb = (50f * down + 6f * up) * on
+                p.dx = -1.2f * down * on
+            }
+            SAnim.FLAP -> { // رفرفة كطائر: انحناء أماماً والذراعان ترفرفان معاً منخفضتين ثم عاليتين فوق الكتفين، وقفزات صغيرة
+                val on = ease(t / 0.24f) * (1f - ease((t - 2.04f) / 0.34f))
+                val ph = w(t, 1.55f)
+                val stepPh = w(t, 3.10f)
+                val wing = 94f + 46f * ph
+                p.lean = (24f + 5f * ph) * on
+                p.head = (6f - 10f * ph) * on
+                p.nSa = wing * on; p.fSa = (wing - 8f * ph) * on
+                p.nEb = (16f - 12f * ph) * on; p.fEb = (16f - 12f * ph) * on
+                p.nHa = 10f * stepPh * on; p.fHa = -10f * stepPh * on
+                p.nKb = (8f + 26f * max(0f, stepPh)) * on; p.fKb = (8f + 26f * max(0f, -stepPh)) * on
+                p.lift = 3.6f * abs(ph) * on
+                p.dx = 1.4f * stepPh * on
+            }
+            SAnim.MOP -> { // مسح الأرضية: انحناء على الممسحة، اليدان منخفضتان تدفعان أماماً وتشدّان إلى القدمين، وخطوات تراجع
+                val on = ease(t / 0.26f) * (1f - ease((t - 2.04f) / 0.34f))
+                val ph = w(t, 0.60f)
+                val push = (ph + 1f) * 0.5f
+                p.lean = (34f + 9f * push) * on
+                p.head = (14f + 3f * push) * on
+                p.nSa = (26f + 52f * push) * on; p.fSa = (24f + 52f * push) * on
+                p.nEb = (18f - 14f * push) * on; p.fEb = (16f - 14f * push) * on
+                p.nHa = (10f + 12f * push) * on; p.fHa = (-10f - 12f * push) * on
+                p.nKb = (26f + 10f * push) * on; p.fKb = (24f + 10f * push) * on
+                p.dx = -1.8f * push * on
+            }
+            SAnim.STIR -> { // تحريك قدر: انحناء فوق القدر المنخفض، اليدان تمسكان الملعقة وترسمان دائرة كاملة، والجسم يتمايل معها
+                val on = ease(t / 0.28f) * (1f - ease((t - 2.06f) / 0.34f))
+                val sy = w(t, 0.45f); val sz = w(t, 0.45f, 0.25f)
+                p.lean = (26f + 5f * sz) * on
+                p.head = (14f + 2f * sz) * on
+                p.nSa = (58f + 26f * sy) * on; p.fSa = (56f + 26f * sy) * on
+                p.nEb = (34f + 26f * sz) * on; p.fEb = (32f + 26f * sz) * on
+                p.nHa = 8f * on; p.fHa = -8f * on
+                p.nKb = (16f + 6f * sz) * on; p.fKb = (16f - 6f * sz) * on
+                p.rot = 2.2f * sz * on
             }
             else -> {} // مكتبة الحركات تُحسب قبل when
         }

@@ -200,8 +200,8 @@ class StickDirector(val density: Float, var screenW: Int, private val rnd: Rando
     var auto = true
 
     private val sp get() = 46f * density           // التباعد المريح بين الشخصيات
-    private val SCENE_COUNT = 58                   // 0..57: كل المشاهد بما فيها القتال
-    private val SCENE_SOFT = 58                    // بلا القتال: 12..14 تُستثنى داخل startScene
+    private val SCENE_COUNT = 61                   // 0..60: كل المشاهد بما فيها القتال
+    private val SCENE_SOFT = 61                    // بلا القتال: 12..14 تُستثنى داخل startScene
     /** عدد المشاهد، يقرأه الاختبار كي لا يفوته مشهد جديد. */
     val sceneCount get() = SCENE_COUNT
     private val cx get() = screenW / 2f
@@ -350,6 +350,9 @@ class StickDirector(val density: Float, var screenW: Int, private val rnd: Rando
             55 -> sceneCaravan(sh)
             56 -> sceneMural(sh)
             57 -> sceneStunts(sh)
+            58 -> sceneQuarry(sh)
+            59 -> sceneField(sh)
+            60 -> sceneKitchen(sh)
             else -> sceneBowl(sh)
         }
     }
@@ -1699,7 +1702,9 @@ class StickDirector(val density: Float, var screenW: Int, private val rnd: Rando
         SAnim.SAW to SEmote.NONE, SAnim.CHURN to SEmote.NONE, SAnim.SNOWBALL to SEmote.NONE,
         SAnim.TIGHTROPE to SEmote.NONE, SAnim.FAN to SEmote.NONE, SAnim.DRIBBLE to SEmote.NONE,
         SAnim.JUGGLE to SEmote.NONE, SAnim.GALLOP to SEmote.NONE, SAnim.DRAG to SEmote.NONE,
-        SAnim.TUCK to SEmote.NONE, SAnim.PAINT to SEmote.NONE, SAnim.BRAKE to SEmote.NONE
+        SAnim.TUCK to SEmote.NONE, SAnim.PAINT to SEmote.NONE, SAnim.BRAKE to SEmote.NONE,
+        SAnim.SOW to SEmote.NONE, SAnim.CHISEL to SEmote.NONE, SAnim.SCOOP to SEmote.NONE,
+        SAnim.FLAP to SEmote.NONE, SAnim.MOP to SEmote.NONE, SAnim.STIR to SEmote.NONE
     ) + (0 until StickMoves.COUNT).map { SAnim.values()[SAnim.M001.ordinal + it] to SEmote.NONE }
 
     /** إيماءات كل طباع: هوية الشخصية تظهر حتى في نقرة عابرة، ومن مكتبة الـ150 ما يناسبها. */
@@ -1711,7 +1716,9 @@ class StickDirector(val density: Float, var screenW: Int, private val rnd: Rando
         SPersona.GRUMPY to listOf(SAnim.SHRUG to SEmote.QUEST, SAnim.FACEPALM to SEmote.NONE, SAnim.TENSE to SEmote.NONE, SAnim.STOP to SEmote.EXCL, SAnim.M052 to SEmote.NONE, SAnim.M055 to SEmote.NONE, SAnim.SCRATCH to SEmote.NONE, SAnim.PULL to SEmote.NONE, SAnim.HOIST to SEmote.NONE, SAnim.SHIVER to SEmote.NONE, SAnim.SNEEZE to SEmote.NONE, SAnim.SHOO to SEmote.NONE, SAnim.WADE to SEmote.NONE, SAnim.CHOP to SEmote.NONE, SAnim.SWEEP to SEmote.NONE, SAnim.HAMMER to SEmote.NONE, SAnim.PANT to SEmote.NONE, SAnim.YAWN to SEmote.NONE, SAnim.SHOVEL to SEmote.NONE, SAnim.SAW to SEmote.NONE, SAnim.CHURN to SEmote.NONE)
     ).mapValues { (_, g) -> g + listOf(
         SAnim.JUGGLE to SEmote.NONE, SAnim.GALLOP to SEmote.NONE, SAnim.DRAG to SEmote.NONE,
-        SAnim.TUCK to SEmote.NONE, SAnim.PAINT to SEmote.NONE, SAnim.BRAKE to SEmote.NONE) }
+        SAnim.TUCK to SEmote.NONE, SAnim.PAINT to SEmote.NONE, SAnim.BRAKE to SEmote.NONE,
+        SAnim.SOW to SEmote.NONE, SAnim.CHISEL to SEmote.NONE, SAnim.SCOOP to SEmote.NONE,
+        SAnim.FLAP to SEmote.NONE, SAnim.MOP to SEmote.NONE, SAnim.STIR to SEmote.NONE) }
 
     /** نقرة على شخصية: تحيّيك بإشارة موجّهة إليك بحسب طباعه، وجار يلتفت إليها. */
     fun onTap(i: Int) {
@@ -2057,6 +2064,100 @@ class StickDirector(val density: Float, var screenW: Int, private val rnd: Rando
         juggler.play(SAnim.CHEER, 1.4f, SEmote.NONE)
         skidder.play(SAnim.THUMBS, 1.2f, SEmote.NONE)
         sh.first().call { fx.rays(cx, chest(), gold, 1.0f) }
+        sh.forEach { it.play(SAnim.CHEER, 1.4f, SEmote.NONE) }
+    }
+
+    /** مقلع حجر: نحّاتان ينقران على كتلة صخرية، عامل يلتقط شظية من الأرض، حامل ينقل الحجر، ومفتّش يفحص ثم يصفق. */
+    private fun sceneQuarry(sh: List<StickActor>) {
+        val order = sh.sortedBy { it.x }
+        val chiselA = order[0]; val chiselB = order[1]; val scooper = order[2]
+        val porter = order[3]; val boss = order[4]
+        val stone = Color.parseColor("#B0BEC5"); val sand = Color.parseColor("#D7CCC8")
+        val blockX = clampX(cx - 130f * density)
+        chiselA.go(clampX(cx - 250f * density)); chiselA.face(blockX)
+        chiselB.go(clampX(cx - 30f * density)); chiselB.face(blockX)
+        scooper.go(clampX(cx + 70f * density)); scooper.face(blockX)
+        porter.go(clampX(cx + 165f * density)); porter.face(blockX)
+        boss.go(clampX(cx + 255f * density)); boss.face(blockX)
+        sh.forEach { it.wait(0.24f) }
+        chiselA.play(SAnim.CHISEL, 2.2f, SEmote.NONE)
+        chiselA.call { fx.burst(blockX, chest() * 0.75f, stone, 0.45f) }
+        chiselB.wait(0.35f)
+        chiselB.play(SAnim.CHISEL, 2.2f, SEmote.NONE)
+        chiselB.call { fx.burst(blockX + 6f * density, chest() * 0.55f, sand, 0.4f) }
+        scooper.play(SAnim.SCOOP, 2.0f, SEmote.NONE)
+        scooper.call { fx.dustCloud(clampX(scooper.x + 14f * density), 0.3f, sand) }
+        porter.play(SAnim.CARRY, 2.3f, SEmote.NONE)
+        boss.play(SAnim.PEER, 1.1f, SEmote.NONE)
+        porter.call { fx.groundWave(clampX(porter.x - 30f * density), 50f * density, sand) }
+        chiselA.play(SAnim.DUSTOFF, 0.9f, SEmote.NONE)
+        chiselB.play(SAnim.STRETCH, 1.0f, SEmote.NONE)
+        porter.play(SAnim.HOIST, 0.9f, SEmote.NONE)      // يرفع الشظية على كتفه
+        scooper.play(SAnim.THUMBS, 1.1f, SEmote.NONE)    // يُري ما التقطه
+        boss.play(SAnim.THUMBS, 1.1f, SEmote.NONE)
+        boss.call { fx.rays(blockX, chest(), gold, 0.9f) }
+        sh.forEach { it.play(SAnim.CHEER, 1.4f, SEmote.NONE) }
+    }
+
+    /** حقل بذر: فلّاح ينثر الحبّ سائراً، وآخر يجرّف التراب، وثالث يرفرف بيديه ليطرد الطيور، وحامل كيس، ومتعب يلهث. */
+    private fun sceneField(sh: List<StickActor>) {
+        val order = sh.sortedBy { it.x }
+        val sower = order[0]; val raker = order[1]; val scarer = order[2]
+        val porter = order[3]; val tired = order[4]
+        val soil = Color.parseColor("#8D6E63"); val seed = Color.parseColor("#C5E1A5")
+        val rakerX = clampX(cx - 110f * density)
+        val scarerX = clampX(cx + 40f * density)
+        sower.go(clampX(cx - 240f * density)); sower.face(cx)
+        raker.go(rakerX); raker.face(rakerX - 60f * density)
+        scarer.go(scarerX); scarer.face(scarerX + 60f * density)
+        porter.go(clampX(cx + 150f * density)); porter.face(cx)
+        tired.go(clampX(cx + 250f * density)); tired.face(cx)
+        sh.forEach { it.wait(0.24f) }
+        sower.play(SAnim.SOW, 2.4f, SEmote.NONE)
+        sower.call { fx.dustCloud(clampX(sower.x + 26f * density), 0.3f, seed) }
+        raker.play(SAnim.SWEEP, 2.2f, SEmote.NONE)
+        raker.call { fx.groundWave(rakerX - 40f * density, 60f * density, soil) }
+        scarer.play(SAnim.FLAP, 2.4f, SEmote.NONE)
+        scarer.call { fx.gust(scarerX + 20f * density, chest() * 1.2f, 1f, 1.2f) }
+        porter.play(SAnim.CARRY, 2.2f, SEmote.NONE)
+        tired.play(SAnim.PANT, 1.8f, SEmote.NONE)
+        tired.call { fx.dustCloud(clampX(tired.x), 0.25f, soil) }
+        sower.play(SAnim.DUSTOFF, 0.9f, SEmote.NONE)
+        raker.play(SAnim.STRETCH, 1.0f, SEmote.NONE)
+        scarer.play(SAnim.THUMBS, 1.1f, SEmote.NONE)
+        porter.play(SAnim.HOIST, 0.9f, SEmote.NONE)
+        tired.play(SAnim.DUSTOFF, 0.9f, SEmote.NONE)
+        raker.call { fx.rays(cx, chest(), gold, 0.9f) }
+        sh.forEach { it.play(SAnim.CHEER, 1.4f, SEmote.NONE) }
+    }
+
+    /** مطبخ: طبّاخ يحرّك القدر، عامل يمسح الأرض، مساعد يلتقط مغرفة ساقطة، حامل للصحون، ومفتّش يصفق. */
+    private fun sceneKitchen(sh: List<StickActor>) {
+        val order = sh.sortedBy { it.x }
+        val cook = order[0]; val mopper = order[1]; val helper = order[2]
+        val porter = order[3]; val boss = order[4]
+        val pot = Color.parseColor("#EF6C00"); val water = Color.parseColor("#81D4FA")
+        val potX = clampX(cx - 170f * density)
+        cook.go(clampX(cx - 235f * density)); cook.face(potX)
+        mopper.go(clampX(cx - 55f * density)); mopper.face(potX)
+        helper.go(clampX(cx + 55f * density)); helper.face(potX)
+        porter.go(clampX(cx + 150f * density)); porter.face(potX)
+        boss.go(clampX(cx + 245f * density)); boss.face(potX)
+        sh.forEach { it.wait(0.24f) }
+        cook.play(SAnim.STIR, 2.4f, SEmote.NONE)
+        cook.call { fx.gust(potX, chest() * 1.1f, 1f, 0.7f) }   // بخارٌ يعلو من القدر
+        mopper.play(SAnim.MOP, 2.4f, SEmote.NONE)
+        mopper.call { fx.groundWave(clampX(mopper.x - 10f * density), 55f * density, water) }
+        helper.play(SAnim.SCOOP, 2.0f, SEmote.NONE)
+        helper.call { fx.dustCloud(clampX(helper.x + 12f * density), 0.3f, pot) }
+        porter.play(SAnim.CARRY, 2.2f, SEmote.NONE)
+        boss.play(SAnim.PEER, 1.0f, SEmote.NONE)
+        cook.play(SAnim.DUSTOFF, 0.9f, SEmote.NONE)
+        mopper.play(SAnim.STRETCH, 1.0f, SEmote.NONE)
+        helper.play(SAnim.THUMBS, 1.1f, SEmote.NONE)         // وجد المغرفة
+        porter.play(SAnim.HOIST, 0.9f, SEmote.NONE)
+        boss.play(SAnim.CLAP, 1.3f, SEmote.NONE)
+        boss.call { fx.rays(potX + 20f * density, chest() * 1.1f, gold, 0.9f) }
         sh.forEach { it.play(SAnim.CHEER, 1.4f, SEmote.NONE) }
     }
 
