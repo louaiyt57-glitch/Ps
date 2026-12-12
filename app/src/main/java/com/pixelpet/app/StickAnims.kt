@@ -49,6 +49,9 @@ enum class SAnim(val front: Boolean = false, val loop: Boolean = true, val snapp
     JUGGLE, GALLOP, DRAG, TUCK(false, false), PAINT, BRAKE(false, false, true),
     // ── دفعة جديدة: بذر ونحت والتقاط من الأرض ورفرفة ومسح الأرضية وتحريك قدر ──
     SOW, CHISEL(false, false, true), SCOOP(false, false), FLAP, MOP, STIR,
+    // ── دفعة جديدة: عجن وشحذ ورشّ وغرس شتلة وضربة طائرة وإدارة مرفاع ──
+    KNEAD, SHARPEN(false, false, true), SPRAY, PLANT(false, false),
+    VOLLEY(false, false, true), CRANK,
     // ── مكتبة 150 حركة: 30 إيماءة ذراع × 5 وقفات (المنطق في StickMoves.kt) ──
     M001(false, false, true), M002(false, false, true), M003(false, false, true), M004(false, false, true), M005(false, false, true),
     M006(false, false, true), M007(false, false, true), M008(false, false, true), M009(false, false, true), M010(false, false, true),
@@ -1391,6 +1394,78 @@ object StickAnims {
                 p.nHa = 8f * on; p.fHa = -8f * on
                 p.nKb = (16f + 6f * sz) * on; p.fKb = (16f - 6f * sz) * on
                 p.rot = 2.2f * sz * on
+            }
+            SAnim.KNEAD -> { // عجن: انحناء فوق الطاولة، القبضتان تغوصان في العجين أماماً ثم تُطويانه إلى الصدر، والجذع يهبط مع كل ضغطة
+                val on = ease(t / 0.26f) * (1f - ease((t - 2.04f) / 0.34f))
+                val ph = w(t, 0.72f)
+                val press = (ph + 1f) * 0.5f
+                p.lean = (30f + 8f * press) * on
+                p.head = (15f + 3f * press) * on
+                p.nSa = (66f + 16f * press) * on; p.fSa = (60f + 14f * press) * on
+                p.nEb = (-40f - 14f * press) * on; p.fEb = (-32f - 12f * press) * on
+                p.nHa = 8f * on; p.fHa = -8f * on
+                p.nKb = (14f + 12f * press) * on; p.fKb = (14f + 12f * press) * on
+                p.dx = 0.9f * press * on
+            }
+            SAnim.SHARPEN -> { // شحذ: انحناء فوق المسنّ، اليد القريبة تثبّت النصل منخفضاً، والبعيدة تدفع على طوله ثم تعود بخطفة والصدر يتابع
+                val on = ease(t / 0.26f) * (1f - ease((t - 2.06f) / 0.34f))
+                val stroke = (w(t, 1.15f) + 1f) * 0.5f
+                p.lean = (36f + 4f * stroke) * on
+                p.head = 16f * on
+                p.nSa = (10f + 6f * stroke) * on; p.nEb = -6f * on
+                p.fSa = (46f + 62f * stroke) * on; p.fEb = (-30f - 20f * (1f - stroke)) * on
+                p.nHa = 6f * on; p.fHa = -6f * on
+                p.nKb = (20f + 6f * stroke) * on; p.fKb = (20f + 6f * stroke) * on
+                p.dx = 0.7f * stroke * on
+            }
+            SAnim.SPRAY -> { // رشّ: اليد تكنس الجدار بمروحة أفقية والمعصم ينقر في نهاية كل كنسة، والأخرى على الخصر، والجسم يتمايل معها
+                val on = ease(t / 0.24f) * (1f - ease((t - 2.04f) / 0.34f))
+                val ph = w(t, 0.62f)
+                val tick = w(t, 4.4f)
+                p.lean = (8f + 4f * ph) * on
+                p.head = (-3f - 5f * ph) * on
+                p.nSa = (78f + 20f * ph) * on; p.nEb = (6f + 12f * tick) * on
+                p.fSa = (68f + 16f * ph) * on; p.fEb = (8f + 10f * tick) * on
+                p.rot = 1.6f * ph * on
+                p.nHa = 5f * on; p.fHa = -5f * on
+                p.nKb = 10f * on; p.fKb = 10f * on
+            }
+            SAnim.PLANT -> { // غرس شتلة: ينزل قرفصاءً ويدفن اليد في التراب ويضغط حول الساق، ثم ينهض وينفض يديه
+                val on = ease(t / 0.26f) * (1f - ease((t - 2.10f) / 0.34f))
+                val down = ease((t - 0.10f) / 0.36f) * (1f - ease((t - 1.44f) / 0.30f))
+                val pat = w(t, 1.5f)
+                p.lean = 54f * down * on
+                p.head = 20f * down * on
+                p.nSa = (10f + 26f * down) * on; p.nEb = (-4f - 8f * down) * on
+                p.fSa = (14f + 24f * down) * on; p.fEb = (34f + 20f * down + 6f * pat * down) * on
+                p.nHa = 40f * down * on; p.fHa = -30f * down * on
+                p.nKb = (10f + 62f * down) * on; p.fKb = (12f + 52f * down) * on
+                p.dx = 1f * down * on
+            }
+            SAnim.VOLLEY -> { // ضربة طائرة: قرفصاء ثم وثبة والذراعان ترتفعان معاً فوق الرأس، الكف يضرب الكرة أماماً ثم يهبط على القدمين
+                val on = ease(t / 0.24f) * (1f - ease((t - 2.16f) / 0.32f))
+                val crouch = ease((t - 0.06f) / 0.30f) * (1f - ease((t - 0.48f) / 0.16f))
+                val air = ease((t - 0.52f) / 0.26f) * (1f - ease((t - 1.16f) / 0.24f))
+                val spike = ease((t - 0.92f) / 0.16f) * (1f - ease((t - 1.22f) / 0.26f))
+                val land = ease((t - 1.30f) / 0.20f) * (1f - ease((t - 1.72f) / 0.26f))
+                p.lean = (6f * crouch - 10f * air + 4f * land) * on
+                p.head = (-12f * air + 6f * land) * on
+                p.nSa = (60f * crouch + 172f * air) * on; p.nEb = (-14f * air - 30f * spike) * on
+                p.fSa = (56f * crouch + 168f * air) * on; p.fEb = (-12f * air - 26f * spike) * on
+                p.nKb = (46f * crouch + 20f * air + 36f * land) * on
+                p.fKb = (46f * crouch + 20f * air + 36f * land) * on
+                p.nHa = 10f * crouch * on; p.fHa = -10f * crouch * on
+                p.lift = 34f * air * on
+            }
+            SAnim.CRANK -> { // إدارة مرفاع: اليدان على بكرة أمام الصدر تتبادلان الصعود والهبوط في دورة كاملة، والأرداف تدفع مع كل جذب
+                val on = ease(t / 0.28f) * (1f - ease((t - 2.06f) / 0.34f))
+                val sy = w(t, 0.50f); val sz = w(t, 0.50f, 0.25f)
+                p.lean = (14f + 5f * sz) * on
+                p.head = (6f + 3f * sz) * on
+                p.nSa = (52f + 16f * sy) * on; p.nEb = (52f + 48f * sz) * on
+                p.fSa = (52f - 16f * sy) * on; p.fEb = (52f - 48f * sz) * on
+                p.nHa = 6f * on; p.fHa = -6f * on
+                p.nKb = (16f + 8f * sz) * on; p.fKb = (16f + 8f * sz) * on
             }
             else -> {} // مكتبة الحركات تُحسب قبل when
         }

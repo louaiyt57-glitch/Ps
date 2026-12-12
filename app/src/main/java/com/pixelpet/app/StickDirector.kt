@@ -200,8 +200,8 @@ class StickDirector(val density: Float, var screenW: Int, private val rnd: Rando
     var auto = true
 
     private val sp get() = 46f * density           // التباعد المريح بين الشخصيات
-    private val SCENE_COUNT = 61                   // 0..60: كل المشاهد بما فيها القتال
-    private val SCENE_SOFT = 61                    // بلا القتال: 12..14 تُستثنى داخل startScene
+    private val SCENE_COUNT = 65                   // 0..64: كل المشاهد بما فيها القتال
+    private val SCENE_SOFT = 65                    // بلا القتال: 12..14 تُستثنى داخل startScene
     /** عدد المشاهد، يقرأه الاختبار كي لا يفوته مشهد جديد. */
     val sceneCount get() = SCENE_COUNT
     private val cx get() = screenW / 2f
@@ -353,6 +353,10 @@ class StickDirector(val density: Float, var screenW: Int, private val rnd: Rando
             58 -> sceneQuarry(sh)
             59 -> sceneField(sh)
             60 -> sceneKitchen(sh)
+            61 -> sceneBakery(sh)
+            62 -> sceneWorkshop(sh)
+            63 -> sceneGarden(sh)
+            64 -> sceneCourt(sh)
             else -> sceneBowl(sh)
         }
     }
@@ -1704,7 +1708,9 @@ class StickDirector(val density: Float, var screenW: Int, private val rnd: Rando
         SAnim.JUGGLE to SEmote.NONE, SAnim.GALLOP to SEmote.NONE, SAnim.DRAG to SEmote.NONE,
         SAnim.TUCK to SEmote.NONE, SAnim.PAINT to SEmote.NONE, SAnim.BRAKE to SEmote.NONE,
         SAnim.SOW to SEmote.NONE, SAnim.CHISEL to SEmote.NONE, SAnim.SCOOP to SEmote.NONE,
-        SAnim.FLAP to SEmote.NONE, SAnim.MOP to SEmote.NONE, SAnim.STIR to SEmote.NONE
+        SAnim.FLAP to SEmote.NONE, SAnim.MOP to SEmote.NONE, SAnim.STIR to SEmote.NONE,
+        SAnim.KNEAD to SEmote.NONE, SAnim.SHARPEN to SEmote.NONE, SAnim.SPRAY to SEmote.NONE,
+        SAnim.PLANT to SEmote.NONE, SAnim.VOLLEY to SEmote.NONE, SAnim.CRANK to SEmote.NONE
     ) + (0 until StickMoves.COUNT).map { SAnim.values()[SAnim.M001.ordinal + it] to SEmote.NONE }
 
     /** إيماءات كل طباع: هوية الشخصية تظهر حتى في نقرة عابرة، ومن مكتبة الـ150 ما يناسبها. */
@@ -1718,7 +1724,9 @@ class StickDirector(val density: Float, var screenW: Int, private val rnd: Rando
         SAnim.JUGGLE to SEmote.NONE, SAnim.GALLOP to SEmote.NONE, SAnim.DRAG to SEmote.NONE,
         SAnim.TUCK to SEmote.NONE, SAnim.PAINT to SEmote.NONE, SAnim.BRAKE to SEmote.NONE,
         SAnim.SOW to SEmote.NONE, SAnim.CHISEL to SEmote.NONE, SAnim.SCOOP to SEmote.NONE,
-        SAnim.FLAP to SEmote.NONE, SAnim.MOP to SEmote.NONE, SAnim.STIR to SEmote.NONE) }
+        SAnim.FLAP to SEmote.NONE, SAnim.MOP to SEmote.NONE, SAnim.STIR to SEmote.NONE,
+        SAnim.KNEAD to SEmote.NONE, SAnim.SHARPEN to SEmote.NONE, SAnim.SPRAY to SEmote.NONE,
+        SAnim.PLANT to SEmote.NONE, SAnim.VOLLEY to SEmote.NONE, SAnim.CRANK to SEmote.NONE) }
 
     /** نقرة على شخصية: تحيّيك بإشارة موجّهة إليك بحسب طباعه، وجار يلتفت إليها. */
     fun onTap(i: Int) {
@@ -2158,6 +2166,126 @@ class StickDirector(val density: Float, var screenW: Int, private val rnd: Rando
         porter.play(SAnim.HOIST, 0.9f, SEmote.NONE)
         boss.play(SAnim.CLAP, 1.3f, SEmote.NONE)
         boss.call { fx.rays(potX + 20f * density, chest() * 1.1f, gold, 0.9f) }
+        sh.forEach { it.play(SAnim.CHEER, 1.4f, SEmote.NONE) }
+    }
+
+    /** مخبز: خبّازان يعجنان على طاولة واحدة، وحامل صينية، ومفتّش يتطلّع، وطفل يقف على أطراف قدميه. */
+    private fun sceneBakery(sh: List<StickActor>) {
+        val order = sh.sortedBy { it.x }
+        val bakerA = order[0]; val bakerB = order[1]; val porter = order[2]
+        val boss = order[3]; val kid = order[4]
+        val dough = Color.parseColor("#FFF3E0"); val flour = Color.parseColor("#FAFAFA")
+        val tableX = clampX(cx - 125f * density)
+        bakerA.go(clampX(cx - 215f * density)); bakerA.face(tableX)
+        bakerB.go(clampX(cx - 45f * density)); bakerB.face(tableX)
+        porter.go(clampX(cx + 65f * density)); porter.face(tableX)
+        boss.go(clampX(cx + 165f * density)); boss.face(tableX)
+        kid.go(clampX(cx + 255f * density)); kid.face(tableX)
+        sh.forEach { it.wait(0.24f) }
+        bakerA.play(SAnim.KNEAD, 2.6f, SEmote.NONE)
+        bakerA.call { fx.dustCloud(clampX(bakerA.x + 22f * density), 0.3f, flour) }
+        bakerB.play(SAnim.KNEAD, 2.6f, SEmote.NONE)
+        bakerB.call { fx.dustCloud(clampX(bakerB.x + 22f * density), 0.28f, dough) }
+        porter.play(SAnim.CARRY, 2.4f, SEmote.NONE)
+        boss.play(SAnim.PEER, 1.0f, SEmote.NONE)
+        kid.play(SAnim.TIPTOE, 1.5f, SEmote.NONE)
+        bakerA.play(SAnim.DUSTOFF, 0.9f, SEmote.NONE)
+        bakerB.play(SAnim.STRETCH, 1.0f, SEmote.NONE)
+        porter.play(SAnim.HOIST, 0.9f, SEmote.NONE)       // يرفع الصينية فوق رأسه
+        boss.call { fx.rays(tableX + 18f * density, chest() * 1.05f, gold, 0.9f) }
+        kid.play(SAnim.CLAP, 1.2f, SEmote.NONE)
+        sh.forEach { it.play(SAnim.CHEER, 1.4f, SEmote.NONE) }
+    }
+
+    /** ورشة: حادٌّ يشحذ على المسنّ، ودهّان يرشّ اللوح، وحدّاد يطرق، ومفتّش ينظر، وعامل ينفض الغبار. */
+    private fun sceneWorkshop(sh: List<StickActor>) {
+        val order = sh.sortedBy { it.x }
+        val sharp = order[0]; val painter = order[1]; val smith = order[2]
+        val boss = order[3]; val hand = order[4]
+        val sparks = Color.parseColor("#FFB300"); val paint = Color.parseColor("#4FC3F7")
+        val stoneX = clampX(cx - 160f * density)
+        val boardX = clampX(cx + 35f * density)
+        val anvilX = clampX(cx + 150f * density)
+        sharp.go(clampX(cx - 245f * density)); sharp.face(stoneX)
+        painter.go(clampX(cx - 55f * density)); painter.face(boardX)
+        smith.go(clampX(cx + 105f * density)); smith.face(anvilX)
+        boss.go(clampX(cx + 170f * density)); boss.face(boardX)
+        hand.go(clampX(cx + 240f * density)); hand.face(cx)
+        sh.forEach { it.wait(0.24f) }
+        sharp.play(SAnim.SHARPEN, 2.6f, SEmote.NONE)
+        sharp.call { fx.slash(stoneX, chest() * 0.55f, 1f, 34f * density, -20f, 30f, sparks) }
+        painter.play(SAnim.SPRAY, 2.4f, SEmote.NONE)
+        painter.call { fx.dustCloud(boardX, 0.34f, paint) }
+        smith.play(SAnim.HAMMER, 2.2f, SEmote.NONE)        // يدقّ على السندان
+        smith.call { fx.impact(anvilX, chest() * 0.75f, 1f, 0.7f, sparks) }
+        boss.play(SAnim.PEER, 1.0f, SEmote.NONE)
+        hand.play(SAnim.PANT, 1.6f, SEmote.NONE)
+        sharp.play(SAnim.DUSTOFF, 0.9f, SEmote.NONE)
+        painter.play(SAnim.STRETCH, 1.0f, SEmote.NONE)
+        smith.play(SAnim.THUMBS, 1.1f, SEmote.NONE)
+        hand.play(SAnim.DUSTOFF, 0.9f, SEmote.NONE)
+        boss.play(SAnim.CLAP, 1.3f, SEmote.NONE)
+        boss.call { fx.rays(boardX, chest() * 1.1f, gold, 0.9f) }
+        sh.forEach { it.play(SAnim.CHEER, 1.4f, SEmote.NONE) }
+    }
+
+    /** حديقة: غارسٌ يغرس الشتلة، ورجلٌ يدير بكرة البئر، وحامل دلواً، ولاقطٌ من الأرض، ومتفرّج يهتف. */
+    private fun sceneGarden(sh: List<StickActor>) {
+        val order = sh.sortedBy { it.x }
+        val planter = order[0]; val cranker = order[1]; val porter = order[2]
+        val scooper = order[3]; val fan = order[4]
+        val soil = Color.parseColor("#6D4C41"); val water = Color.parseColor("#4FC3F7")
+        val bedX = clampX(cx - 200f * density)
+        val wellX = clampX(cx - 30f * density)
+        planter.go(clampX(cx - 260f * density)); planter.face(bedX)
+        cranker.go(clampX(cx - 110f * density)); cranker.face(wellX)
+        porter.go(clampX(cx + 60f * density)); porter.face(wellX)
+        scooper.go(clampX(cx + 160f * density)); scooper.face(bedX)
+        fan.go(clampX(cx + 255f * density)); fan.face(bedX)
+        sh.forEach { it.wait(0.24f) }
+        planter.play(SAnim.PLANT, 2.6f, SEmote.NONE)
+        planter.call { fx.dustCloud(bedX, 0.3f, soil) }
+        cranker.play(SAnim.CRANK, 2.6f, SEmote.NONE)
+        cranker.call { fx.groundWave(clampX(cranker.x + 26f * density), 42f * density, water) }
+        porter.play(SAnim.CARRY, 2.4f, SEmote.NONE)
+        scooper.play(SAnim.SCOOP, 2.0f, SEmote.NONE)
+        scooper.call { fx.dustCloud(clampX(scooper.x + 14f * density), 0.26f, soil) }
+        fan.play(SAnim.CHEER, 1.5f, SEmote.NONE)
+        planter.play(SAnim.DUSTOFF, 0.9f, SEmote.NONE)
+        cranker.play(SAnim.STRETCH, 1.0f, SEmote.NONE)
+        porter.play(SAnim.HOIST, 0.9f, SEmote.NONE)
+        scooper.play(SAnim.THUMBS, 1.1f, SEmote.NONE)
+        cranker.call { fx.rays(wellX, chest() * 1.05f, gold, 0.9f) }
+        sh.forEach { it.play(SAnim.CHEER, 1.4f, SEmote.NONE) }
+    }
+
+    /** ملعب طائرة: لاعبان يضربان فوق الشبكة، وخادم يرسل، ومتفرّجان يتفزّعان ثم يصفّقان. */
+    private fun sceneCourt(sh: List<StickActor>) {
+        val order = sh.sortedBy { it.x }
+        val left = order[0]; val right = order[1]; val server = order[2]
+        val fanA = order[3]; val fanB = order[4]
+        val ball = Color.parseColor("#FFD54F")
+        val netX = clampX(cx)
+        val serveX = clampX(cx - 200f * density)
+        left.go(clampX(cx - 120f * density)); left.face(netX)
+        right.go(clampX(cx + 80f * density)); right.face(netX)
+        server.go(serveX); server.face(netX)
+        fanA.go(clampX(cx + 160f * density)); fanA.face(netX)
+        fanB.go(clampX(cx + 205f * density)); fanB.face(netX)
+        sh.forEach { it.wait(0.22f) }
+        server.play(SAnim.SERVE, 1.8f, SEmote.NONE)
+        server.call { fx.dustCloud(clampX(server.x + 20f * density), 0.22f, ball) }
+        left.play(SAnim.VOLLEY, 2.2f, SEmote.NONE)
+        left.call { fx.shockwave(clampX(left.x + 18f * density), chest() * 1.5f, 0.8f, ball) }
+        right.play(SAnim.VOLLEY, 2.2f, SEmote.NONE)
+        right.call { fx.impact(clampX(right.x - 16f * density), chest() * 1.5f, -1f, 0.8f, ball) }
+        fanA.play(SAnim.DUCK, 1.0f, SEmote.NONE)
+        fanB.play(SAnim.CLAP, 1.6f, SEmote.NONE)
+        server.play(SAnim.PANT, 1.4f, SEmote.NONE)
+        left.play(SAnim.DUSTOFF, 0.9f, SEmote.NONE)
+        right.play(SAnim.THUMBS, 1.1f, SEmote.NONE)
+        fanA.play(SAnim.STRETCH, 1.0f, SEmote.NONE)
+        fanB.call { fx.rays(netX, chest() * 1.4f, gold, 0.95f) }
         sh.forEach { it.play(SAnim.CHEER, 1.4f, SEmote.NONE) }
     }
 
