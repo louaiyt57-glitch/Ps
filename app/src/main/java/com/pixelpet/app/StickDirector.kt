@@ -200,8 +200,8 @@ class StickDirector(val density: Float, var screenW: Int, private val rnd: Rando
     var auto = true
 
     private val sp get() = 46f * density           // التباعد المريح بين الشخصيات
-    private val SCENE_COUNT = 65                   // 0..64: كل المشاهد بما فيها القتال
-    private val SCENE_SOFT = 65                    // بلا القتال: 12..14 تُستثنى داخل startScene
+    private val SCENE_COUNT = 69                   // 0..68: كل المشاهد بما فيها القتال
+    private val SCENE_SOFT = 69                    // بلا القتال: 12..14 تُستثنى داخل startScene
     /** عدد المشاهد، يقرأه الاختبار كي لا يفوته مشهد جديد. */
     val sceneCount get() = SCENE_COUNT
     private val cx get() = screenW / 2f
@@ -357,6 +357,10 @@ class StickDirector(val density: Float, var screenW: Int, private val rnd: Rando
             62 -> sceneWorkshop(sh)
             63 -> sceneGarden(sh)
             64 -> sceneCourt(sh)
+            65 -> sceneBaseball(sh)
+            66 -> sceneFarm(sh)
+            67 -> sceneCobbler(sh)
+            68 -> sceneTap(sh)
             else -> sceneBowl(sh)
         }
     }
@@ -1710,7 +1714,9 @@ class StickDirector(val density: Float, var screenW: Int, private val rnd: Rando
         SAnim.SOW to SEmote.NONE, SAnim.CHISEL to SEmote.NONE, SAnim.SCOOP to SEmote.NONE,
         SAnim.FLAP to SEmote.NONE, SAnim.MOP to SEmote.NONE, SAnim.STIR to SEmote.NONE,
         SAnim.KNEAD to SEmote.NONE, SAnim.SHARPEN to SEmote.NONE, SAnim.SPRAY to SEmote.NONE,
-        SAnim.PLANT to SEmote.NONE, SAnim.VOLLEY to SEmote.NONE, SAnim.CRANK to SEmote.NONE
+        SAnim.PLANT to SEmote.NONE, SAnim.VOLLEY to SEmote.NONE, SAnim.CRANK to SEmote.NONE,
+        SAnim.SHIELD to SEmote.NONE, SAnim.HOE to SEmote.NONE, SAnim.SWAT to SEmote.NONE,
+        SAnim.TAPDANCE to SEmote.NOTE, SAnim.BUNT to SEmote.NONE, SAnim.TIE to SEmote.NONE
     ) + (0 until StickMoves.COUNT).map { SAnim.values()[SAnim.M001.ordinal + it] to SEmote.NONE }
 
     /** إيماءات كل طباع: هوية الشخصية تظهر حتى في نقرة عابرة، ومن مكتبة الـ150 ما يناسبها. */
@@ -1726,7 +1732,9 @@ class StickDirector(val density: Float, var screenW: Int, private val rnd: Rando
         SAnim.SOW to SEmote.NONE, SAnim.CHISEL to SEmote.NONE, SAnim.SCOOP to SEmote.NONE,
         SAnim.FLAP to SEmote.NONE, SAnim.MOP to SEmote.NONE, SAnim.STIR to SEmote.NONE,
         SAnim.KNEAD to SEmote.NONE, SAnim.SHARPEN to SEmote.NONE, SAnim.SPRAY to SEmote.NONE,
-        SAnim.PLANT to SEmote.NONE, SAnim.VOLLEY to SEmote.NONE, SAnim.CRANK to SEmote.NONE) }
+        SAnim.PLANT to SEmote.NONE, SAnim.VOLLEY to SEmote.NONE, SAnim.CRANK to SEmote.NONE,
+        SAnim.SHIELD to SEmote.NONE, SAnim.HOE to SEmote.NONE, SAnim.SWAT to SEmote.NONE,
+        SAnim.TAPDANCE to SEmote.NOTE, SAnim.BUNT to SEmote.NONE, SAnim.TIE to SEmote.NONE) }
 
     /** نقرة على شخصية: تحيّيك بإشارة موجّهة إليك بحسب طباعه، وجار يلتفت إليها. */
     fun onTap(i: Int) {
@@ -2287,6 +2295,94 @@ class StickDirector(val density: Float, var screenW: Int, private val rnd: Rando
         fanA.play(SAnim.STRETCH, 1.0f, SEmote.NONE)
         fanB.call { fx.rays(netX, chest() * 1.4f, gold, 0.95f) }
         sh.forEach { it.play(SAnim.CHEER, 1.4f, SEmote.NONE) }
+    }
+
+    /** ملعب كرة: رامٍ يرسل، ضارب يخفّف الكرة، ملتقط ينحني خلفه، لاعب يرتمي فيلتقط، وحكم يصفّق. */
+    private fun sceneBaseball(sh: List<StickActor>) {
+        val o = sh.sortedBy { it.x }
+        val pitcher = o[0]; val batter = o[1]; val catcher = o[2]; val fielder = o[3]; val ump = o[4]
+        val spots = listOf(0.06f, 0.34f, 0.46f, 0.72f, 0.91f).map { f -> lo() + (hi() - lo()) * f }
+        listOf(pitcher, batter, catcher, fielder, ump).forEachIndexed { i, a -> a.go(spots[i]) }
+        listOf(pitcher, batter, catcher, fielder, ump).forEach { it.wait(0.3f) }
+        pitcher.face(batter.x); batter.face(pitcher.x); catcher.face(pitcher.x)
+        fielder.face(pitcher.x); ump.face(batter.x)
+        pitcher.play(SAnim.PITCH, 2.2f)
+        batter.play(SAnim.BUNT, 2.4f)
+        batter.call { fx.dustCloud(batter.x + 30f * density, 0.8f); fx.impact(batter.x + 22f * density, chest(), -1f, 0.9f, gold) }
+        catcher.play(SAnim.SQUAT, 2.2f)
+        fielder.play(SAnim.DIVE, 1.5f)
+        fielder.play(SAnim.CATCH, 0.9f, SEmote.EXCL)
+        fielder.call { fx.dustCloud(fielder.x, 0.6f, Color.parseColor("#7CB342")) }
+        ump.play(SAnim.CLAP, 1.8f, SEmote.STAR)
+        pitcher.play(SAnim.PANT, 1.4f)
+        batter.play(SAnim.SHUFFLE, 1.2f)
+        batter.play(SAnim.THUMBS, 2.0f, SEmote.CHECK)
+        catcher.play(SAnim.DUSTOFF, 1.6f)
+        fielder.play(SAnim.THUMBS, 1.6f, SEmote.CHECK)
+        ump.play(SAnim.CLAP, 1.6f)
+    }
+
+    /** حقل: عازقان يضربان الأرض بالتتابع، وواحد يطارد الذباب، وحامل كيس، ومتفرّج يشجّع. */
+    private fun sceneFarm(sh: List<StickActor>) {
+        val o = sh.sortedBy { it.x }
+        val hoeA = o[0]; val hoeB = o[1]; val swat = o[2]; val carrier = o[3]; val fan = o[4]
+        val spots = listOf(0.06f, 0.28f, 0.50f, 0.69f, 0.88f).map { f -> lo() + (hi() - lo()) * f }
+        listOf(hoeA, hoeB, swat, carrier, fan).forEachIndexed { i, a -> a.go(spots[i]) }
+        listOf(hoeA, hoeB, swat, carrier, fan).forEach { it.wait(0.3f); it.face(cx) }
+        hoeA.play(SAnim.HOE, 2.6f)
+        hoeA.call { fx.dustCloud(hoeA.x + 34f * density, 0.9f) }
+        hoeB.wait(0.35f); hoeB.play(SAnim.HOE, 2.6f)
+        hoeB.call { fx.dustCloud(hoeB.x + 34f * density, 0.9f) }
+        swat.play(SAnim.SWAT, 2.2f)
+        swat.play(SAnim.SWAT, 1.6f)
+        carrier.play(SAnim.CARRY, 2.6f)
+        fan.play(SAnim.CHEER, 2.0f, SEmote.STAR)
+        hoeA.play(SAnim.PANT, 1.6f); hoeB.play(SAnim.BALANCE, 1.6f)
+        swat.play(SAnim.SHRUG, 1.4f, SEmote.QUEST)
+        carrier.play(SAnim.DUSTOFF, 1.4f)
+        fan.play(SAnim.CLAP, 1.8f)
+    }
+
+    /** دكان إسكافي: واحد يربط حذاءً، وآخر يدقّ مسماراً، وثالث يمدّ شريط القياس، ورابع يجلس ينتظر، وزبون يصفّق. */
+    private fun sceneCobbler(sh: List<StickActor>) {
+        val o = sh.sortedBy { it.x }
+        val tier = o[0]; val hammer = o[1]; val measurer = o[2]; val sitter = o[3]; val client = o[4]
+        val spots = listOf(0.06f, 0.26f, 0.48f, 0.69f, 0.88f).map { f -> lo() + (hi() - lo()) * f }
+        listOf(tier, hammer, measurer, sitter, client).forEachIndexed { i, a -> a.go(spots[i]) }
+        listOf(tier, hammer, measurer, sitter, client).forEach { it.wait(0.3f) }
+        tier.face(cx); hammer.face(cx); measurer.face(client.x); sitter.face(tier.x); client.face(measurer.x)
+        tier.play(SAnim.TIE, 2.6f)
+        hammer.play(SAnim.HAMMER, 2.4f)
+        hammer.call { fx.impact(hammer.x + 20f * density, 22f * density, 1f, 0.8f, gold); fx.crack(hammer.x + 20f * density, 24f * density) }
+        measurer.play(SAnim.STRETCH, 2.4f)
+        sitter.play(SAnim.KNEEL, 2.0f)
+        sitter.play(SAnim.CATCH, 1.0f, SEmote.HEART)
+        client.play(SAnim.CLAP, 2.2f, SEmote.STAR)
+        tier.play(SAnim.THUMBS, 1.8f, SEmote.CHECK)
+        hammer.play(SAnim.DUSTOFF, 1.4f)
+        measurer.play(SAnim.BOW, 1.4f)
+        sitter.play(SAnim.THUMBS, 1.6f, SEmote.CHECK)
+        client.play(SAnim.CHEER, 1.8f, SEmote.STAR)
+    }
+
+    /** صالة رقص: معلّمة تنقر إيقاعاً، وتلميذان يقلّدانها بإزاحة، واثنان يصفّقان على النغمة. */
+    private fun sceneTap(sh: List<StickActor>) {
+        val o = sh.sortedBy { it.x }
+        val teach = o[0]; val pA = o[1]; val pB = o[2]; val beatA = o[3]; val beatB = o[4]
+        val spots = listOf(0.06f, 0.27f, 0.47f, 0.70f, 0.89f).map { f -> lo() + (hi() - lo()) * f }
+        listOf(teach, pA, pB, beatA, beatB).forEachIndexed { i, a -> a.go(spots[i]) }
+        listOf(teach, pA, pB, beatA, beatB).forEach { it.wait(0.3f); it.face(cx) }
+        teach.play(SAnim.TAPDANCE, 2.8f)
+        pA.wait(0.3f); pA.play(SAnim.TAPDANCE, 2.6f)
+        pB.wait(0.6f); pB.play(SAnim.TAPDANCE, 2.6f)
+        beatA.play(SAnim.CLAP, 1.4f); beatA.play(SAnim.CLAP, 1.4f)
+        beatB.wait(0.2f); beatB.play(SAnim.CLAP, 1.4f); beatB.play(SAnim.CLAP, 1.4f)
+        teach.play(SAnim.BOW, 1.4f)
+        pA.play(SAnim.THUMBS, 1.6f, SEmote.CHECK)
+        pB.play(SAnim.CLAP, 1.6f)
+        beatA.play(SAnim.CHEER, 1.8f, SEmote.STAR)
+        beatB.play(SAnim.CHEER, 1.8f, SEmote.STAR)
+        for (a in listOf(teach, pA, pB, beatA, beatB)) a.call { fx.dustCloud(a.x, 0.3f, gold) }
     }
 
     fun onDrop(i: Int) {

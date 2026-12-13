@@ -52,6 +52,9 @@ enum class SAnim(val front: Boolean = false, val loop: Boolean = true, val snapp
     // ── دفعة جديدة: عجن وشحذ ورشّ وغرس شتلة وضربة طائرة وإدارة مرفاع ──
     KNEAD, SHARPEN(false, false, true), SPRAY, PLANT(false, false),
     VOLLEY(false, false, true), CRANK,
+    // ── دفعة جديدة: تصدٍّ بذراعين وهزّ أرضية وضربة ذبابة ونقر إيقاعي وضربة خفيفة وربط حذاء ──
+    SHIELD(false, false, true), HOE(false, false, true), SWAT(false, false, true),
+    TAPDANCE, BUNT(false, false, true), TIE(false, false),
     // ── مكتبة 150 حركة: 30 إيماءة ذراع × 5 وقفات (المنطق في StickMoves.kt) ──
     M001(false, false, true), M002(false, false, true), M003(false, false, true), M004(false, false, true), M005(false, false, true),
     M006(false, false, true), M007(false, false, true), M008(false, false, true), M009(false, false, true), M010(false, false, true),
@@ -1466,6 +1469,93 @@ object StickAnims {
                 p.fSa = (52f - 16f * sy) * on; p.fEb = (52f - 48f * sz) * on
                 p.nHa = 6f * on; p.fHa = -6f * on
                 p.nKb = (16f + 8f * sz) * on; p.fKb = (16f + 8f * sz) * on
+            }
+            SAnim.SHIELD -> { // تصدٍّ: الساعدان يرتفعان متصالبين أمام الوجه، الرأس ينحني خلفهما، والركبتان تنثنيان ثم يرتخي
+                val on = ease(t / 0.22f) * (1f - ease((t - 2.02f) / 0.36f))
+                val up = ease((t - 0.06f) / 0.24f) * (1f - ease((t - 1.70f) / 0.30f))
+                val brace = w(t, 2.2f)
+                p.lean = (-6f - 1.5f * brace) * up * on
+                p.head = 6f * up * on
+                p.nSa = (58f + 3f * brace) * up * on; p.nEb = (112f - 3f * brace) * up * on
+                p.fSa = (60f - 3f * brace) * up * on; p.fEb = (100f + 3f * brace) * up * on
+                p.nHa = (6f * up) * on; p.fHa = (-6f * up) * on
+                p.nKb = (18f + 4f * up) * on; p.fKb = (16f + 4f * up) * on
+                p.dx = (-1.4f) * up * on
+            }
+            SAnim.HOE -> { // عزق: رفع الفأسين فوق الرأس ثم نزولها إلى الأرض بخطوة، والجسم ينحني مع الضربة ويرتد
+                val on = ease(t / 0.26f) * (1f - ease((t - 2.06f) / 0.34f))
+                val raise = ease((t - 0.06f) / 0.34f) * (1f - ease((t - 0.80f) / 0.18f))
+                val hit = ease((t - 0.84f) / 0.14f) * (1f - ease((t - 1.02f) / 0.16f))
+                val pull = ease((t - 1.30f) / 0.24f) * (1f - ease((t - 1.68f) / 0.24f))
+                p.lean = (-6f * raise + 46f * hit + 34f * pull) * on
+                p.head = (10f * raise + 14f * hit) * on
+                p.nSa = (168f * raise + 6f * hit + 12f * pull) * on
+                p.nEb = (-4f * raise + 2f * hit + 8f * pull) * on
+                p.fSa = (160f * raise + 4f * hit + 10f * pull) * on
+                p.fEb = (-6f * raise + 2f * hit + 6f * pull) * on
+                p.nHa = (8f * raise - 10f * hit) * on; p.fHa = (-8f * raise + 10f * hit) * on
+                p.nKb = (6f + 34f * hit + 26f * pull) * on; p.fKb = (6f + 30f * hit + 22f * pull) * on
+                p.dx = (2f * hit - 5f * pull) * on
+            }
+            SAnim.SWAT -> { // ضربة ذبابة: الكفّ ترتفع فوق الرأس ثم تنزل بقوس سريع أمام الصدر والرأس ينحّي نفسه، ثم مسحة ثانية
+                val on = ease(t / 0.18f) * (1f - ease((t - 2.00f) / 0.30f))
+                val r1 = ease((t - 0.08f) / 0.14f) * (1f - ease((t - 0.34f) / 0.10f))
+                val s1 = ease((t - 0.34f) / 0.08f) * (1f - ease((t - 0.60f) / 0.12f))
+                val r2 = ease((t - 0.74f) / 0.14f) * (1f - ease((t - 1.00f) / 0.10f))
+                val s2 = ease((t - 1.00f) / 0.08f) * (1f - ease((t - 1.26f) / 0.12f))
+                val track = w(t, 1.1f)
+                p.lean = (-4f * (s1 + s2) + 3f * (r1 + r2)) * on
+                p.head = (-26f * (s1 + s2) + 8f * (r1 + r2)) * on
+                p.nSa = (152f * (r1 + r2) + 22f * (s1 + s2) + 4f * track) * on
+                p.nEb = (-18f * (r1 + r2) + 44f * (s1 + s2)) * on
+                p.fSa = (26f + 8f * (s1 + s2) + 5f * track) * on; p.fEb = (34f + 10f * (s1 + s2)) * on
+                p.nHa = 6f * on; p.fHa = -6f * on
+                p.nKb = (8f + 14f * (s1 + s2)) * on; p.fKb = 8f * on
+                p.rot = (-4f * s1 + 4f * s2) * on
+            }
+            SAnim.TAPDANCE -> { // نقر إيقاعي: على أطراف القدمين، الكعبان يتبادلان النقر، والذراعان تنخفضان للتوازن والجسم يتمايل
+                val on = ease(t / 0.24f) * (1f - ease((t - 2.10f) / 0.34f))
+                val ph = w(t, 1.15f)
+                val up = max(0f, ph); val dn = max(0f, -ph)
+                p.lean = (2f + 2f * ph) * on
+                p.head = -3f * on
+                p.nSa = (-20f + 12f * ph) * on; p.fSa = (-20f - 12f * ph) * on
+                p.nEb = (26f + 8f * dn) * on; p.fEb = (26f + 8f * up) * on
+                p.nHa = (12f * up - 6f) * on; p.fHa = (12f * dn - 6f) * on
+                p.nKb = (8f + 22f * dn) * on; p.fKb = (8f + 22f * up) * on
+                p.lift = 1.6f * max(up, dn) * on
+                p.rot = 2.2f * ph * on
+                p.dx = 0.5f * ph * on
+            }
+            SAnim.BUNT -> { // ضربة خفيفة: القبضة أمام البطن، عصا مستوية، دفعة قصيرة حادة إلى الأمام ثم ارتداد، والركبتان تنثنيان
+                val on = ease(t / 0.22f) * (1f - ease((t - 2.04f) / 0.32f))
+                val stance = ease((t - 0.06f) / 0.26f) * (1f - ease((t - 1.82f) / 0.28f))
+                val jab = ease((t - 0.52f) / 0.10f) * (1f - ease((t - 0.74f) / 0.14f))
+                val jab2 = ease((t - 1.06f) / 0.10f) * (1f - ease((t - 1.28f) / 0.14f))
+                p.lean = (10f * stance - 4f * (jab + jab2)) * on
+                p.head = (8f * stance) * on
+                p.nSa = (66f + 22f * (jab + jab2)) * on; p.nEb = (12f - 6f * (jab + jab2)) * on
+                p.fSa = (62f + 22f * (jab + jab2)) * on; p.fEb = (14f - 6f * (jab + jab2)) * on
+                p.nHa = (12f * stance) * on; p.fHa = (-12f * stance) * on
+                p.nKb = (22f + 8f * stance) * on; p.fKb = (20f + 8f * stance) * on
+                p.dx = (1.8f * (jab + jab2)) * on
+            }
+            SAnim.TIE -> { // ربط حذاء: انحناء عميق واليدان عند القدم، سحب الخيط مرتين، ثم ينهض ويختبر القدم
+                val on = ease(t / 0.24f) * (1f - ease((t - 2.16f) / 0.34f))
+                val down = ease((t - 0.08f) / 0.34f) * (1f - ease((t - 1.42f) / 0.26f))
+                val tug = w(t, 1.9f)
+                val rise = ease((t - 1.62f) / 0.24f) * (1f - ease((t - 1.96f) / 0.24f))
+                p.lean = (62f * down) * on
+                p.head = (26f * down - 8f * rise) * on
+                p.nSa = (18f + 30f * down + 4f * tug * down) * on
+                p.nEb = (-6f - 26f * down + 4f * tug * down) * on
+                p.fSa = (14f + 34f * down - 4f * tug * down) * on
+                p.fEb = (-4f - 22f * down - 4f * tug * down) * on
+                p.nHa = (4f + 30f * down - 12f * rise) * on
+                p.fHa = (-4f + 18f * down) * on
+                p.nKb = (10f + 58f * down + 14f * rise) * on
+                p.fKb = (10f + 46f * down) * on
+                p.dx = (2f * down) * on
             }
             else -> {} // مكتبة الحركات تُحسب قبل when
         }
