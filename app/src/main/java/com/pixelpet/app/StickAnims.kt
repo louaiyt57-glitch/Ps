@@ -55,6 +55,8 @@ enum class SAnim(val front: Boolean = false, val loop: Boolean = true, val snapp
     // ── دفعة جديدة: تصدٍّ بذراعين وهزّ أرضية وضربة ذبابة ونقر إيقاعي وضربة خفيفة وربط حذاء ──
     SHIELD(false, false, true), HOE(false, false, true), SWAT(false, false, true),
     TAPDANCE, BUNT(false, false, true), TIE(false, false),
+    // ── دفعة جديدة: جرف أوراق ورمي صنارة وعصر قماشة وصبّ من إبريق وتمشيط شعر وضربة سوط ──
+    RAKE, CAST(false, false, true), WRING, POUR, BRUSH, WHIP(false, false, true),
     // ── مكتبة 150 حركة: 30 إيماءة ذراع × 5 وقفات (المنطق في StickMoves.kt) ──
     M001(false, false, true), M002(false, false, true), M003(false, false, true), M004(false, false, true), M005(false, false, true),
     M006(false, false, true), M007(false, false, true), M008(false, false, true), M009(false, false, true), M010(false, false, true),
@@ -1556,6 +1558,93 @@ object StickAnims {
                 p.nKb = (10f + 58f * down + 14f * rise) * on
                 p.fKb = (10f + 46f * down) * on
                 p.dx = (2f * down) * on
+            }
+            SAnim.RAKE -> { // جرف أوراق: انحناء أمامي والذراعان تمسكان المذراة منخفضين، والجسم يتأرجح بين مدّ طويل وسحب نحو القدمين
+                val on = ease(t / 0.24f) * (1f - ease((t - 2.16f) / 0.30f))
+                val bend = ease((t - 0.06f) / 0.26f) * (1f - ease((t - 1.96f) / 0.22f))
+                val ph = w(t, 1.15f)
+                val pull = max(0f, ph); val reach = max(0f, -ph)
+                p.lean = (16f + 26f * reach) * bend * on
+                p.head = (14f - 6f * reach) * bend * on
+                p.nSa = (44f + 12f * reach) * bend * on
+                p.nEb = (12f + 8f * pull) * bend * on
+                p.fSa = (36f + 10f * reach) * bend * on
+                p.fEb = (16f + 8f * pull) * bend * on
+                p.nHa = (12f * bend) * on; p.fHa = (-10f * bend) * on
+                p.nKb = (24f - 6f * reach) * bend * on; p.fKb = (22f - 6f * reach) * bend * on
+                p.dx = (-3f * pull) * bend * on
+            }
+            SAnim.CAST -> { // رمي صنارة: الذراع إلى الخلف فوق الكتف، ثم قصبة إلى الأمام والجسم يميل، ثم لفّ البكرة واليدان تدوران أمام الصدر
+                val on = ease(t / 0.20f) * (1f - ease((t - 2.24f) / 0.30f))
+                val back = ease((t - 0.10f) / 0.30f) * (1f - ease((t - 0.82f) / 0.10f))
+                val fwd = ease((t - 0.82f) / 0.10f) * (1f - ease((t - 1.08f) / 0.20f))
+                val reel = ease((t - 1.14f) / 0.20f) * (1f - ease((t - 1.92f) / 0.24f))
+                val rz = w(t, 1.6f); val rz2 = w(t, 1.6f, 0.3f)
+                p.lean = (-10f * back + 22f * fwd - 3f * reel) * on
+                p.head = (8f * back + 12f * fwd - 5f * reel) * on
+                p.nSa = (158f * back + 46f * fwd + (52f + 12f * rz) * reel) * on
+                p.nEb = (18f * back - 4f * fwd + (58f + 20f * rz2) * reel) * on
+                p.fSa = (18f + 14f * back + 4f * fwd + (48f - 12f * rz) * reel) * on
+                p.fEb = (54f + 8f * back + (54f - 20f * rz2) * reel) * on
+                p.nHa = (8f * back + 14f * fwd) * on; p.fHa = (-12f * fwd) * on
+                p.nKb = (8f + 14f * fwd + 8f * reel) * on; p.fKb = (6f + 12f * fwd + 8f * reel) * on
+                p.dx = (3f * fwd) * on
+            }
+            SAnim.WRING -> { // عصر قماشة: اليدان ملتصقتان أمام البطن والجسم يلتفت يمنة ويسرة مع اللفّ، والركبتان مثنيتان
+                val on = ease(t / 0.22f) * (1f - ease((t - 2.02f) / 0.32f))
+                val hold = ease((t - 0.08f) / 0.26f) * (1f - ease((t - 1.72f) / 0.24f))
+                val tw = w(t, 1.25f)
+                p.lean = (14f + 5f * tw) * hold * on
+                p.head = (10f + 2f * tw) * hold * on
+                p.nSa = (30f + 8f * tw) * hold * on
+                p.nEb = (46f - 16f * tw) * hold * on
+                p.fSa = (30f - 8f * tw) * hold * on
+                p.fEb = (46f + 16f * tw) * hold * on
+                p.nHa = 8f * hold * on; p.fHa = -8f * hold * on
+                p.nKb = (18f + 5f * max(0f, tw)) * hold * on; p.fKb = (18f + 5f * max(0f, -tw)) * hold * on
+                p.rot = 6f * tw * hold * on
+                p.dx = 1.2f * tw * hold * on
+            }
+            SAnim.POUR -> { // صبّ من إبريق: اليدان إلى الأمام عند الصدر تحملان الإبريق، ثم تميلان إلى أسفل والجسم ينحني والرأس يتتبّع الكوب
+                val on = ease(t / 0.22f) * (1f - ease((t - 2.10f) / 0.30f))
+                val lift = ease((t - 0.08f) / 0.26f) * (1f - ease((t - 1.86f) / 0.24f))
+                val tip = ease((t - 0.50f) / 0.24f) * (1f - ease((t - 1.24f) / 0.26f))
+                val shake = w(t, 2.6f) * tip
+                p.lean = (3f + 16f * tip + 0.8f * shake) * on
+                p.head = (4f * lift + 20f * tip) * on
+                p.nSa = (58f * lift + 14f * tip + 1.4f * shake) * on
+                p.nEb = (20f * lift + 26f * tip) * on
+                p.fSa = (52f * lift + 12f * tip - 1.4f * shake) * on
+                p.fEb = (24f * lift + 24f * tip) * on
+                p.nHa = (4f - 4f * tip) * on; p.fHa = (-4f + 4f * tip) * on
+                p.nKb = (8f + 12f * tip) * on; p.fKb = (6f + 6f * tip) * on
+                p.dx = (1.5f * tip) * on
+            }
+            SAnim.BRUSH -> { // تمشيط شعر: اليد القريبة تبقى عند أعلى الرأس والساعد يمسح نزولاً خلفه، والرأس يميل مع كل مشطة
+                val on = ease(t / 0.22f) * (1f - ease((t - 2.10f) / 0.34f))
+                val up = ease((t - 0.06f) / 0.24f) * (1f - ease((t - 1.76f) / 0.28f))
+                val a = (w(t, 1.4f) + 1f) / 2f
+                p.lean = (-2f + 3f * a) * up * on
+                p.head = (6f - 10f * a) * up * on
+                p.nSa = (108f + 26f * a) * up * on
+                p.nEb = (94f - 34f * a) * up * on
+                p.fSa = 26f * up * on; p.fEb = 84f * up * on
+                p.nHa = 4f * up * on; p.fHa = -4f * up * on
+                p.nKb = 6f * up * on; p.fKb = 6f * up * on
+            }
+            SAnim.WHIP -> { // ضربة سوط: اليد تصعد خلف الكتف، ثم تنزل بقوس أمامي حاد والجسم يرتدّ للخلف قبل أن يعتدل
+                val on = ease(t / 0.20f) * (1f - ease((t - 2.10f) / 0.30f))
+                val back = ease((t - 0.10f) / 0.34f) * (1f - ease((t - 0.90f) / 0.10f))
+                val crack = ease((t - 0.90f) / 0.10f) * (1f - ease((t - 1.06f) / 0.24f))
+                val recoil = ease((t - 1.06f) / 0.16f) * (1f - ease((t - 1.60f) / 0.30f))
+                p.lean = (-18f * back + 24f * crack - 8f * recoil) * on
+                p.head = (10f * back + 6f * crack - 4f * recoil) * on
+                p.nSa = (176f * back + 30f * crack + 6f * recoil) * on
+                p.nEb = (20f * back + 6f * crack + 8f * recoil) * on
+                p.fSa = 12f * on; p.fEb = 62f * on
+                p.nHa = (-10f * back + 12f * crack) * on; p.fHa = (10f * back - 12f * crack) * on
+                p.nKb = (6f + 16f * crack) * on; p.fKb = (6f + 12f * crack) * on
+                p.dx = (2f * crack) * on
             }
             else -> {} // مكتبة الحركات تُحسب قبل when
         }

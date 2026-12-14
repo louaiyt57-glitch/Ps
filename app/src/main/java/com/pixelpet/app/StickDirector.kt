@@ -200,7 +200,7 @@ class StickDirector(val density: Float, var screenW: Int, private val rnd: Rando
     var auto = true
 
     private val sp get() = 46f * density           // التباعد المريح بين الشخصيات
-    private val SCENE_COUNT = 69                   // 0..68: كل المشاهد بما فيها القتال
+    private val SCENE_COUNT = 73                   // 0..72: كل المشاهد بما فيها القتال
     private val SCENE_SOFT = 69                    // بلا القتال: 12..14 تُستثنى داخل startScene
     /** عدد المشاهد، يقرأه الاختبار كي لا يفوته مشهد جديد. */
     val sceneCount get() = SCENE_COUNT
@@ -361,6 +361,10 @@ class StickDirector(val density: Float, var screenW: Int, private val rnd: Rando
             66 -> sceneFarm(sh)
             67 -> sceneCobbler(sh)
             68 -> sceneTap(sh)
+            69 -> sceneLaundry(sh)
+            70 -> scenePond(sh)
+            71 -> sceneTea(sh)
+            72 -> sceneSalon(sh)
             else -> sceneBowl(sh)
         }
     }
@@ -1716,7 +1720,9 @@ class StickDirector(val density: Float, var screenW: Int, private val rnd: Rando
         SAnim.KNEAD to SEmote.NONE, SAnim.SHARPEN to SEmote.NONE, SAnim.SPRAY to SEmote.NONE,
         SAnim.PLANT to SEmote.NONE, SAnim.VOLLEY to SEmote.NONE, SAnim.CRANK to SEmote.NONE,
         SAnim.SHIELD to SEmote.NONE, SAnim.HOE to SEmote.NONE, SAnim.SWAT to SEmote.NONE,
-        SAnim.TAPDANCE to SEmote.NOTE, SAnim.BUNT to SEmote.NONE, SAnim.TIE to SEmote.NONE
+        SAnim.TAPDANCE to SEmote.NONE, SAnim.BUNT to SEmote.NONE, SAnim.TIE to SEmote.NONE,
+        SAnim.RAKE to SEmote.NONE, SAnim.CAST to SEmote.NONE, SAnim.WRING to SEmote.NONE,
+        SAnim.POUR to SEmote.NONE, SAnim.BRUSH to SEmote.NONE, SAnim.WHIP to SEmote.NONE
     ) + (0 until StickMoves.COUNT).map { SAnim.values()[SAnim.M001.ordinal + it] to SEmote.NONE }
 
     /** إيماءات كل طباع: هوية الشخصية تظهر حتى في نقرة عابرة، ومن مكتبة الـ150 ما يناسبها. */
@@ -1734,7 +1740,9 @@ class StickDirector(val density: Float, var screenW: Int, private val rnd: Rando
         SAnim.KNEAD to SEmote.NONE, SAnim.SHARPEN to SEmote.NONE, SAnim.SPRAY to SEmote.NONE,
         SAnim.PLANT to SEmote.NONE, SAnim.VOLLEY to SEmote.NONE, SAnim.CRANK to SEmote.NONE,
         SAnim.SHIELD to SEmote.NONE, SAnim.HOE to SEmote.NONE, SAnim.SWAT to SEmote.NONE,
-        SAnim.TAPDANCE to SEmote.NOTE, SAnim.BUNT to SEmote.NONE, SAnim.TIE to SEmote.NONE) }
+        SAnim.TAPDANCE to SEmote.NONE, SAnim.BUNT to SEmote.NONE, SAnim.TIE to SEmote.NONE,
+        SAnim.RAKE to SEmote.NONE, SAnim.CAST to SEmote.NONE, SAnim.WRING to SEmote.NONE,
+        SAnim.POUR to SEmote.NONE, SAnim.BRUSH to SEmote.NONE, SAnim.WHIP to SEmote.NONE) }
 
     /** نقرة على شخصية: تحيّيك بإشارة موجّهة إليك بحسب طباعه، وجار يلتفت إليها. */
     fun onTap(i: Int) {
@@ -2383,6 +2391,113 @@ class StickDirector(val density: Float, var screenW: Int, private val rnd: Rando
         beatA.play(SAnim.CHEER, 1.8f, SEmote.STAR)
         beatB.play(SAnim.CHEER, 1.8f, SEmote.STAR)
         for (a in listOf(teach, pA, pB, beatA, beatB)) a.call { fx.dustCloud(a.x, 0.3f, gold) }
+    }
+
+    /** مغسلة: عاصر يلوي القماشة، وناشرة ترفع الغسيل على الحبل، ومدلّك يفرك على ركبتيه، وحامل سلّة، وطفل يتفزّع من الرشّ. */
+    private fun sceneLaundry(sh: List<StickActor>) {
+        val o = sh.sortedBy { it.x }
+        val wring = o[0]; val hanger = o[1]; val scrubber = o[2]; val carrier = o[3]; val kid = o[4]
+        val spots = listOf(0.08f, 0.28f, 0.48f, 0.68f, 0.88f).map { f -> lo() + (hi() - lo()) * f }
+        listOf(wring, hanger, scrubber, carrier, kid).forEachIndexed { i, a -> a.go(spots[i]) }
+        listOf(wring, hanger, scrubber, carrier, kid).forEach { it.wait(0.25f); it.face(cx) }
+        wring.play(SAnim.WRING, 2.4f, SEmote.NONE)
+        hanger.play(SAnim.STRETCH, 1.2f, SEmote.NONE)
+        hanger.play(SAnim.TIPTOE, 1.4f, SEmote.NONE)
+        scrubber.play(SAnim.KNEEL, 1.2f, SEmote.NONE)
+        scrubber.play(SAnim.MOP, 2.0f, SEmote.NONE)
+        scrubber.call { fx.splash(scrubber.x, 0.35f, Color.parseColor("#B3E5FC")) }
+        carrier.play(SAnim.CARRY, 1.8f, SEmote.NONE)
+        kid.wait(0.4f)
+        kid.play(SAnim.DUCK, 0.9f, SEmote.NONE)
+        kid.call { fx.splash(clampX(kid.x - 10f * density), 0.8f, Color.parseColor("#81D4FA")) }
+        kid.play(SAnim.SHIVER, 1.0f, SEmote.NONE)
+        wring.call { fx.swirl(wring.x, chest() * 1.2f, Color.parseColor("#B3E5FC"), 0.7f) }
+        carrier.call { fx.dustCloud(carrier.x, 0.22f, Color.parseColor("#E1D3BE")) }
+        hanger.play(SAnim.DUSTOFF, 0.9f, SEmote.NONE)
+        wring.play(SAnim.THUMBS, 1.2f, SEmote.NONE)
+        scrubber.play(SAnim.CLAP, 1.4f, SEmote.NONE)
+        kid.play(SAnim.CHEER, 1.6f, SEmote.NONE)
+        carrier.play(SAnim.BOW, 1.4f, SEmote.NONE)
+        hanger.play(SAnim.THUMBS, 1.2f, SEmote.NONE)
+    }
+
+    /** بركة صيد: رامٍ يصبّ صنارته، وصيّاد يشتدّ بخطّافه، وآخر يرفع الشبكة، ومتفرّج يتراجع ثم يصفّق، وحامل دلو. */
+    private fun scenePond(sh: List<StickActor>) {
+        val o = sh.sortedBy { it.x }
+        val caster = o[0]; val hooker = o[1]; val netter = o[2]; val watcher = o[3]; val bucket = o[4]
+        val pondX = clampX(cx)
+        val spots = listOf(0.06f, 0.26f, 0.46f, 0.70f, 0.90f).map { f -> lo() + (hi() - lo()) * f }
+        listOf(caster, hooker, netter, watcher, bucket).forEachIndexed { i, a -> a.go(spots[i]) }
+        listOf(caster, hooker, netter, watcher, bucket).forEach { it.wait(0.25f); it.face(pondX) }
+        caster.play(SAnim.CAST, 2.6f, SEmote.NONE)
+        caster.call { fx.splash(pondX, 0.45f, Color.parseColor("#4FC3F7")) }
+        hooker.play(SAnim.HOOK, 1.6f, SEmote.NONE)
+        hooker.play(SAnim.PULL, 1.8f, SEmote.NONE)
+        hooker.call { fx.gust(pondX, chest(), -1f, 0.7f) }
+        netter.play(SAnim.SCOOP, 1.6f, SEmote.NONE)
+        netter.call { fx.splash(clampX(netter.x + 14f * density), 0.5f, Color.parseColor("#81D4FA")) }
+        netter.play(SAnim.THUMBS, 1.2f, SEmote.NONE)
+        watcher.play(SAnim.DUCK, 0.9f, SEmote.NONE)
+        watcher.play(SAnim.CLAP, 1.5f, SEmote.NONE)
+        bucket.play(SAnim.CARRY, 1.6f, SEmote.NONE)
+        bucket.play(SAnim.PANT, 1.4f, SEmote.NONE)
+        caster.play(SAnim.PANT, 1.4f, SEmote.NONE)
+        caster.call { fx.rays(clampX(caster.x + 12f * density), chest() * 1.4f, gold, 0.8f) }
+        hooker.play(SAnim.LAUGH, 1.6f, SEmote.NONE)
+        netter.play(SAnim.CHEER, 1.6f, SEmote.NONE)
+        watcher.play(SAnim.THUMBS, 1.2f, SEmote.NONE)
+        bucket.play(SAnim.BOW, 1.4f, SEmote.NONE)
+    }
+
+    /** مجلس شاي: مضيف يصبّ من الإبريق، ضيفان يجلسان، خادم يحمل الصينية، وذوّاق يرفع كوبه ثم يصفّق. */
+    private fun sceneTea(sh: List<StickActor>) {
+        val o = sh.sortedBy { it.x }
+        val host = o[0]; val guestA = o[1]; val guestB = o[2]; val server = o[3]; val taster = o[4]
+        val spots = listOf(0.10f, 0.34f, 0.56f, 0.74f, 0.90f).map { f -> lo() + (hi() - lo()) * f }
+        listOf(host, guestA, guestB, server, taster).forEachIndexed { i, a -> a.go(spots[i]) }
+        listOf(host, guestA, guestB, server, taster).forEach { it.wait(0.25f); it.face(cx) }
+        host.play(SAnim.POUR, 2.6f, SEmote.NONE)
+        host.call { fx.swirl(host.x, chest() * 1.1f, Color.parseColor("#D7CCC8"), 0.8f) }
+        guestA.play(SAnim.SIT, 2.4f, SEmote.NONE)
+        guestB.play(SAnim.SIT, 2.4f, SEmote.NONE)
+        guestB.wait(0.4f); guestB.play(SAnim.THUMBS, 1.2f, SEmote.NONE)
+        server.play(SAnim.CARRY, 1.8f, SEmote.NONE)
+        server.play(SAnim.BOW, 1.4f, SEmote.NONE)
+        taster.play(SAnim.SIT, 1.6f, SEmote.NONE)
+        taster.play(SAnim.THUMBS, 1.2f, SEmote.NONE)
+        taster.call { fx.rays(taster.x, chest() * 1.4f, gold, 0.7f) }
+        host.play(SAnim.CLAP, 1.4f, SEmote.NONE)
+        guestA.play(SAnim.CLAP, 1.4f, SEmote.NONE)
+        guestB.play(SAnim.CHEER, 1.5f, SEmote.NONE)
+        server.play(SAnim.DUSTOFF, 0.9f, SEmote.NONE)
+        taster.play(SAnim.CHEER, 1.5f, SEmote.NONE)
+    }
+
+    /** صالون: زبون يجلس، وحلّاق يمشّط شعره، وكنّاس يجرف الشعر، وحامل مرآة يتوازن، وواقف يتمشّى بانتظار دوره. */
+    private fun sceneSalon(sh: List<StickActor>) {
+        val o = sh.sortedBy { it.x }
+        val customer = o[0]; val barber = o[1]; val sweeper = o[2]; val mirror = o[3]; val waiter = o[4]
+        val spots = listOf(0.24f, 0.42f, 0.06f, 0.60f, 0.86f).map { f -> lo() + (hi() - lo()) * f }
+        listOf(customer, barber, sweeper, mirror, waiter).forEachIndexed { i, a -> a.go(spots[i]) }
+        listOf(customer, barber, sweeper, mirror, waiter).forEach { it.wait(0.25f) }
+        customer.face(barber.x)
+        barber.face(customer.x)
+        sweeper.face(customer.x)
+        mirror.face(customer.x)
+        waiter.face(customer.x)
+        customer.play(SAnim.SIT, 2.6f, SEmote.NONE)
+        barber.play(SAnim.BRUSH, 2.4f, SEmote.NONE)
+        barber.call { fx.dustCloud(clampX(barber.x - 8f * density), 0.18f, Color.parseColor("#8D6E63")) }
+        sweeper.play(SAnim.SWEEP, 2.0f, SEmote.NONE)
+        sweeper.call { fx.dustCloud(clampX(sweeper.x + 20f * density), 0.25f, Color.parseColor("#A1887F")) }
+        mirror.play(SAnim.BALANCE, 1.6f, SEmote.NONE)
+        waiter.play(SAnim.PACE, 2.0f, SEmote.NONE)
+        customer.play(SAnim.THUMBS, 1.2f, SEmote.NONE)
+        barber.play(SAnim.BOW, 1.4f, SEmote.NONE)
+        waiter.play(SAnim.SIT, 1.6f, SEmote.NONE)
+        sweeper.play(SAnim.THUMBS, 1.2f, SEmote.NONE)
+        mirror.play(SAnim.CLAP, 1.4f, SEmote.NONE)
+        customer.play(SAnim.CHEER, 1.5f, SEmote.NONE)
     }
 
     fun onDrop(i: Int) {
