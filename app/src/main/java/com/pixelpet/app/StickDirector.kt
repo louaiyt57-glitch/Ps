@@ -200,8 +200,8 @@ class StickDirector(val density: Float, var screenW: Int, private val rnd: Rando
     var auto = true
 
     private val sp get() = 46f * density           // التباعد المريح بين الشخصيات
-    private val SCENE_COUNT = 73                   // 0..72: كل المشاهد بما فيها القتال
-    private val SCENE_SOFT = 69                    // بلا القتال: 12..14 تُستثنى داخل startScene
+    private val SCENE_COUNT = 77                   // 0..76: كل المشاهد بما فيها القتال
+    private val SCENE_SOFT = 73                    // بلا القتال: 12..14 تُستثنى داخل startScene
     /** عدد المشاهد، يقرأه الاختبار كي لا يفوته مشهد جديد. */
     val sceneCount get() = SCENE_COUNT
     private val cx get() = screenW / 2f
@@ -365,6 +365,10 @@ class StickDirector(val density: Float, var screenW: Int, private val rnd: Rando
             70 -> scenePond(sh)
             71 -> sceneTea(sh)
             72 -> sceneSalon(sh)
+            73 -> sceneWeave(sh)
+            74 -> sceneOrchard(sh)
+            75 -> sceneFence(sh)
+            76 -> sceneShoeShine(sh)
             else -> sceneBowl(sh)
         }
     }
@@ -1722,7 +1726,9 @@ class StickDirector(val density: Float, var screenW: Int, private val rnd: Rando
         SAnim.SHIELD to SEmote.NONE, SAnim.HOE to SEmote.NONE, SAnim.SWAT to SEmote.NONE,
         SAnim.TAPDANCE to SEmote.NONE, SAnim.BUNT to SEmote.NONE, SAnim.TIE to SEmote.NONE,
         SAnim.RAKE to SEmote.NONE, SAnim.CAST to SEmote.NONE, SAnim.WRING to SEmote.NONE,
-        SAnim.POUR to SEmote.NONE, SAnim.BRUSH to SEmote.NONE, SAnim.WHIP to SEmote.NONE
+        SAnim.POUR to SEmote.NONE, SAnim.BRUSH to SEmote.NONE, SAnim.WHIP to SEmote.NONE,
+        SAnim.WEAVE to SEmote.NONE, SAnim.LADDER to SEmote.NONE, SAnim.STAKE to SEmote.NONE,
+        SAnim.POLISH to SEmote.NONE, SAnim.HURDLE to SEmote.NONE, SAnim.DIAL to SEmote.NONE
     ) + (0 until StickMoves.COUNT).map { SAnim.values()[SAnim.M001.ordinal + it] to SEmote.NONE }
 
     /** إيماءات كل طباع: هوية الشخصية تظهر حتى في نقرة عابرة، ومن مكتبة الـ150 ما يناسبها. */
@@ -1742,7 +1748,9 @@ class StickDirector(val density: Float, var screenW: Int, private val rnd: Rando
         SAnim.SHIELD to SEmote.NONE, SAnim.HOE to SEmote.NONE, SAnim.SWAT to SEmote.NONE,
         SAnim.TAPDANCE to SEmote.NONE, SAnim.BUNT to SEmote.NONE, SAnim.TIE to SEmote.NONE,
         SAnim.RAKE to SEmote.NONE, SAnim.CAST to SEmote.NONE, SAnim.WRING to SEmote.NONE,
-        SAnim.POUR to SEmote.NONE, SAnim.BRUSH to SEmote.NONE, SAnim.WHIP to SEmote.NONE) }
+        SAnim.POUR to SEmote.NONE, SAnim.BRUSH to SEmote.NONE, SAnim.WHIP to SEmote.NONE,
+        SAnim.WEAVE to SEmote.NONE, SAnim.LADDER to SEmote.NONE, SAnim.STAKE to SEmote.NONE,
+        SAnim.POLISH to SEmote.NONE, SAnim.HURDLE to SEmote.NONE, SAnim.DIAL to SEmote.NONE) }
 
     /** نقرة على شخصية: تحيّيك بإشارة موجّهة إليك بحسب طباعه، وجار يلتفت إليها. */
     fun onTap(i: Int) {
@@ -2447,6 +2455,99 @@ class StickDirector(val density: Float, var screenW: Int, private val rnd: Rando
         netter.play(SAnim.CHEER, 1.6f, SEmote.NONE)
         watcher.play(SAnim.THUMBS, 1.2f, SEmote.NONE)
         bucket.play(SAnim.BOW, 1.4f, SEmote.NONE)
+    }
+
+    /** ورشة نسج: نسّاجة تدفع المكوك، حامل خيوط، جلساء يشاهدون، من يعطف الحافة، وآخر يقصّ الخيط. */
+    private fun sceneWeave(sh: List<StickActor>) {
+        val o = sh.sortedBy { it.x }
+        val weaver = o[0]; val threader = o[1]; val sitter = o[2]; val hemmer = o[3]; val snipper = o[4]
+        val loomX = cx
+        val spots = listOf(0.08f, 0.28f, 0.50f, 0.72f, 0.90f).map { f -> lo() + (hi() - lo()) * f }
+        listOf(weaver, threader, sitter, hemmer, snipper).forEachIndexed { i, a -> a.go(spots[i]) }
+        listOf(weaver, threader, sitter, hemmer, snipper).forEach { it.wait(0.25f); it.face(loomX) }
+        weaver.play(SAnim.WEAVE, 2.4f, SEmote.NONE)
+        weaver.call { fx.dustCloud(weaver.x, 0.45f, Color.parseColor("#CE93D8")) }
+        threader.play(SAnim.CARRY, 1.8f, SEmote.NONE)
+        threader.play(SAnim.POUR, 2.0f, SEmote.NONE)
+        sitter.play(SAnim.SIT, 1.2f, SEmote.NONE)
+        sitter.play(SAnim.CLAP, 1.6f, SEmote.NONE)
+        hemmer.play(SAnim.TIE, 2.0f, SEmote.NONE)
+        snipper.play(SAnim.SCRATCH, 2.0f, SEmote.NONE)
+        snipper.call { fx.dustCloud(snipper.x, 0.3f, Color.parseColor("#E1BEE7")) }
+        weaver.play(SAnim.VICTORY, 1.4f, SEmote.NONE)
+        weaver.call { fx.rays(weaver.x, chest() * 1.4f, gold, 0.8f) }
+        sitter.play(SAnim.CHEER, 1.4f, SEmote.NONE)
+    }
+
+    /** بستان: متسقّم يصعد السلّم يقطف، حامل سلّم يثبّته، من يملأ السلّة، وطفل يقفز بين الأشجار. */
+    private fun sceneOrchard(sh: List<StickActor>) {
+        val o = sh.sortedBy { it.x }
+        val climber = o[0]; val holder = o[1]; val filler = o[2]; val watcher = o[3]; val hopper = o[4]
+        val spots = listOf(0.10f, 0.28f, 0.48f, 0.70f, 0.90f).map { f -> lo() + (hi() - lo()) * f }
+        listOf(climber, holder, filler, watcher, hopper).forEachIndexed { i, a -> a.go(spots[i]) }
+        listOf(holder, filler, watcher, hopper).forEach { it.wait(0.25f); it.face(climber.x) }
+        climber.play(SAnim.LADDER, 2.4f, SEmote.NONE)
+        holder.play(SAnim.SQUAT, 1.0f, SEmote.NONE)
+        holder.play(SAnim.TENSE, 1.6f, SEmote.NONE)
+        filler.play(SAnim.SCOOP, 1.6f, SEmote.NONE)
+        filler.play(SAnim.CARRY, 1.6f, SEmote.NONE)
+        watcher.play(SAnim.PEER, 1.4f, SEmote.NONE)
+        watcher.play(SAnim.POINT, 1.2f, SEmote.QUEST)
+        hopper.play(SAnim.HURDLE, 2.2f, SEmote.NONE)
+        hopper.call { fx.dustCloud(hopper.x, 0.6f, Color.parseColor("#AED581")) }
+        climber.play(SAnim.SCOOP, 1.6f, SEmote.NONE)
+        climber.play(SAnim.LADDER, 1.8f, SEmote.NONE)
+        climber.call { fx.dustCloud(climber.x, 0.4f, Color.parseColor("#FFCC80")) }
+        filler.play(SAnim.CHEER, 1.4f, SEmote.NONE)
+        holder.play(SAnim.WAVE, 1.2f, SEmote.NONE)
+    }
+
+    /** سياج: اثنان يطرقان الأوتاد بالتناوب، أحدهما يشدّ السلك، ومتفرجان يتبادلان الإعجاب. */
+    private fun sceneFence(sh: List<StickActor>) {
+        val o = sh.sortedBy { it.x }
+        val post1 = o[0]; val post2 = o[1]; val wirer = o[2]; val nodder = o[3]; val helper = o[4]
+        val fenceX = cx
+        val spots = listOf(0.08f, 0.30f, 0.50f, 0.72f, 0.90f).map { f -> lo() + (hi() - lo()) * f }
+        listOf(post1, post2, wirer, nodder, helper).forEachIndexed { i, a -> a.go(spots[i]) }
+        listOf(post1, post2, wirer, nodder, helper).forEach { it.wait(0.25f); it.face(fenceX) }
+        post1.play(SAnim.STAKE, 2.4f, SEmote.NONE)
+        post1.call { fx.shockwave(post1.x, 0.25f, 0.6f, Color.parseColor("#BCAAA4")) }
+        post2.play(SAnim.STAKE, 2.2f, SEmote.NONE)
+        post2.call { fx.shockwave(post2.x, 0.25f, 0.6f, Color.parseColor("#BCAAA4")) }
+        wirer.play(SAnim.PULL, 1.8f, SEmote.NONE)
+        wirer.play(SAnim.DIAL, 2.0f, SEmote.NONE)
+        nodder.play(SAnim.NOD, 1.2f, SEmote.NONE)
+        nodder.play(SAnim.THUMBS, 1.2f, SEmote.NONE)
+        helper.play(SAnim.CARRY, 1.6f, SEmote.NONE)
+        helper.play(SAnim.PANT, 1.4f, SEmote.NONE)
+        post1.play(SAnim.VICTORY, 1.4f, SEmote.NONE)
+        post1.call { fx.rays(post1.x, chest() * 1.4f, gold, 0.8f) }
+        post2.play(SAnim.CHEER, 1.4f, SEmote.NONE)
+        nodder.play(SAnim.CLAP, 1.4f, SEmote.NONE)
+    }
+
+    /** محل تلميع: مصقّول على الركبة، عميل واقف، من يمسح الحقيبة، وطفل يتكّم ثم يصفّق. */
+    private fun sceneShoeShine(sh: List<StickActor>) {
+        val o = sh.sortedBy { it.x }
+        val shiner = o[0]; val customer = o[1]; val bagman = o[2]; val kid = o[3]; val reader = o[4]
+        val standX = cx
+        val spots = listOf(0.08f, 0.30f, 0.50f, 0.72f, 0.90f).map { f -> lo() + (hi() - lo()) * f }
+        listOf(shiner, customer, bagman, kid, reader).forEachIndexed { i, a -> a.go(spots[i]) }
+        listOf(shiner, customer, bagman, kid, reader).forEach { it.wait(0.25f); it.face(standX) }
+        shiner.play(SAnim.KNEEL, 1.0f, SEmote.NONE)
+        shiner.play(SAnim.POLISH, 2.4f, SEmote.NONE)
+        shiner.call { fx.dustCloud(shiner.x, 0.35f, Color.parseColor("#90CAF9")) }
+        customer.play(SAnim.SIT, 1.2f, SEmote.NONE)
+        customer.play(SAnim.LOOKAROUND, 1.6f, SEmote.NONE)
+        bagman.play(SAnim.BRUSH, 2.0f, SEmote.NONE)
+        kid.play(SAnim.TAPDANCE, 2.2f, SEmote.NONE)
+        kid.call { fx.dustCloud(kid.x, 0.4f, Color.parseColor("#FFF59D")) }
+        reader.play(SAnim.SIT, 1.0f, SEmote.NONE)
+        reader.play(SAnim.YAWN, 1.6f, SEmote.NONE)
+        shiner.play(SAnim.VICTORY, 1.4f, SEmote.NONE)
+        shiner.call { fx.rays(shiner.x, chest() * 1.4f, gold, 0.9f) }
+        customer.play(SAnim.CHEER, 1.4f, SEmote.NONE)
+        kid.play(SAnim.CLAP, 1.4f, SEmote.NONE)
     }
 
     /** مجلس شاي: مضيف يصبّ من الإبريق، ضيفان يجلسان، خادم يحمل الصينية، وذوّاق يرفع كوبه ثم يصفّق. */

@@ -1,5 +1,6 @@
 package com.pixelpet.app
 
+import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.sin
@@ -57,6 +58,8 @@ enum class SAnim(val front: Boolean = false, val loop: Boolean = true, val snapp
     TAPDANCE, BUNT(false, false, true), TIE(false, false),
     // ── دفعة جديدة: جرف أوراق ورمي صنارة وعصر قماشة وصبّ من إبريق وتمشيط شعر وضربة سوط ──
     RAKE, CAST(false, false, true), WRING, POUR, BRUSH, WHIP(false, false, true),
+    // ── دفعة جديدة: نسج وتسلّق سُلَّم وتثبيت أوتاد وتلميع وقفز حواجز وقرص خزنة ──
+    WEAVE, LADDER, STAKE(false, false, true), POLISH, HURDLE(false, false, true), DIAL,
     // ── مكتبة 150 حركة: 30 إيماءة ذراع × 5 وقفات (المنطق في StickMoves.kt) ──
     M001(false, false, true), M002(false, false, true), M003(false, false, true), M004(false, false, true), M005(false, false, true),
     M006(false, false, true), M007(false, false, true), M008(false, false, true), M009(false, false, true), M010(false, false, true),
@@ -1645,6 +1648,99 @@ object StickAnims {
                 p.nHa = (-10f * back + 12f * crack) * on; p.fHa = (10f * back - 12f * crack) * on
                 p.nKb = (6f + 16f * crack) * on; p.fKb = (6f + 12f * crack) * on
                 p.dx = (2f * crack) * on
+            }
+            SAnim.WEAVE -> { // نسج: الجسم يتمايل يميناً ويساراً واليدان معاً تعبران يساراً ويميناً أمام الصدر كالمكوك
+                val on = ease(t / 0.22f) * (1f - ease((t - 2.20f) / 0.32f))
+                val hold = ease((t - 0.08f) / 0.26f) * (1f - ease((t - 1.92f) / 0.26f))
+                val ph = w(t, 1.35f)
+                p.rot = 7f * ph * hold * on
+                p.lean = (6f + 2f * ph) * hold * on
+                p.head = 8f * hold * on
+                p.nSa = (40f - 14f * ph) * hold * on
+                p.nEb = (74f + 12f * ph) * hold * on
+                p.fSa = (40f + 14f * ph) * hold * on
+                p.fEb = (74f - 12f * ph) * hold * on
+                p.nHa = 6f * hold * on; p.fHa = -6f * hold * on
+                p.nKb = (14f + 6f * ph) * hold * on; p.fKb = (14f - 6f * ph) * hold * on
+                p.dx = (1.6f * ph) * hold * on
+            }
+            SAnim.LADDER -> { // تسلّق سُلَّم: اليدان تناوباً ترتفعان فوق الرأس والرجل ترفع مع كل ربة، والجسم ممتد
+                val on = ease(t / 0.20f) * (1f - ease((t - 2.26f) / 0.30f))
+                val ph = w(t, 1.5f)
+                val l = max(0f, ph); val r = max(0f, -ph)
+                p.nSa = (120f + 40f * r) * on
+                p.nEb = (30f + 18f * r) * on
+                p.fSa = (120f + 40f * l) * on
+                p.fEb = (30f + 18f * l) * on
+                p.nHa = 6f * on; p.fHa = 6f * on
+                p.nKb = (30f + 46f * l) * on
+                p.fKb = (30f + 46f * r) * on
+                p.head = 8f * on
+                p.lean = 3f * on
+                p.lift = (2f * max(l, r)) * on
+            }
+            SAnim.STAKE -> { // تثبيت أوتاد: اليدان معاً ترتفعان فوق الكتف بمطرقة ثقيلة ثم تنزلان بقوة على وتد أمام القدم
+                val on = ease(t / 0.18f) * (1f - ease((t - 2.20f) / 0.28f))
+                val up = ease((t - 0.08f) / 0.34f) * (1f - ease((t - 1.02f) / 0.12f))
+                val strike = ease((t - 1.02f) / 0.10f) * (1f - ease((t - 1.22f) / 0.30f))
+                val again = ease((t - 1.50f) / 0.24f) * (1f - ease((t - 1.92f) / 0.10f)) * (1f - ease((t - 2.02f) / 0.14f))
+                val high = max(up, again)
+                p.lean = (-14f * high + 26f * strike) * on
+                p.head = (10f * high + 14f * strike) * on
+                p.nSa = (170f * high + 34f * strike) * on
+                p.nEb = (24f * high + 8f * strike) * on
+                p.fSa = (168f * high + 34f * strike) * on
+                p.fEb = (24f * high + 8f * strike) * on
+                p.nHa = (-6f * high + 8f * strike) * on; p.fHa = (-6f * high + 8f * strike) * on
+                p.nKb = (8f + 20f * strike) * on; p.fKb = (8f + 16f * strike) * on
+                p.dx = (3f * strike) * on
+            }
+            SAnim.POLISH -> { // تلميع: الجسم منحنٍ قليلاً واليد القريبة تحرّك دوائر سريعة على سطح منخفض والذراع الأخرى ثابتة عند الركبة
+                val on = ease(t / 0.22f) * (1f - ease((t - 2.16f) / 0.30f))
+                val hold = ease((t - 0.08f) / 0.26f) * (1f - ease((t - 1.88f) / 0.26f))
+                val cx = w(t, 2.6f); val cy = w(t, 2.6f, 0.25f)
+                p.lean = (20f + 3f * cx) * hold * on
+                p.head = (18f + 4f * cx) * hold * on
+                p.nSa = (48f + 14f * cx) * hold * on
+                p.nEb = (58f + 18f * cy) * hold * on
+                p.fSa = 30f * hold * on
+                p.fEb = (66f + 6f * cx) * hold * on
+                p.nHa = 5f * hold * on; p.fHa = -4f * hold * on
+                p.nKb = (26f + 6f * cy) * hold * on; p.fKb = 22f * hold * on
+                p.dx = (1.2f * cx) * hold * on
+            }
+            SAnim.HURDLE -> { // قفز حواجز: اندفاعة أمامية، الرجل الأمامية ممدودة فوق الحاجز والخلفية للخلف، ثم هبوط واستقرار
+                val on = ease(t / 0.18f) * (1f - ease((t - 2.24f) / 0.30f))
+                val prep = ease((t - 0.06f) / 0.28f) * (1f - ease((t - 0.58f) / 0.10f))
+                val air = ease((t - 0.58f) / 0.12f) * (1f - ease((t - 1.34f) / 0.34f))
+                val land = ease((t - 1.34f) / 0.18f) * (1f - ease((t - 1.90f) / 0.30f))
+                val arc = sin(((t - 0.58f) / 0.76f).coerceIn(0f, 1f) * PI.toFloat())
+                p.lean = (10f * prep + 22f * air - 14f * land) * on
+                p.head = (6f * prep + 10f * air - 6f * land) * on
+                p.nSa = (60f * prep + 110f * air + 40f * land) * on
+                p.nEb = (40f * prep + 20f * air + 50f * land) * on
+                p.fSa = (50f * prep - 60f * air + 44f * land) * on
+                p.fEb = (44f * prep + 70f * air + 40f * land) * on
+                p.nKb = (34f * prep + 8f * air + 42f * land) * on
+                p.fKb = (34f * prep + 10f * air + 38f * land) * on
+                p.lift = (26f * arc) * air * on
+                p.dx = (10f * air) * on
+            }
+            SAnim.DIAL -> { // قرص خزنة: الجسم جانبي واليد القريبة تدور دوائر صغيرة أمام الصدر، ثم تثبّت ويديه على المقبض والجسم يشدّ
+                val on = ease(t / 0.20f) * (1f - ease((t - 2.26f) / 0.30f))
+                val spin = ease((t - 0.10f) / 0.26f) * (1f - ease((t - 1.50f) / 0.22f))
+                val pull = ease((t - 1.62f) / 0.26f) * (1f - ease((t - 2.02f) / 0.22f))
+                val ph = w(t, 1.9f)
+                p.rot = 14f * spin * on
+                p.lean = (-2f - 6f * pull) * on
+                p.head = 8f * spin * on
+                p.nSa = (52f + 16f * ph) * spin * on + (58f - 20f * pull) * pull * on
+                p.nEb = (70f + 14f * ph) * spin * on + (40f * pull) * on
+                p.fSa = (44f - 12f * ph) * spin * on + (50f * pull) * on
+                p.fEb = (78f - 16f * ph) * spin * on + (48f * pull) * on
+                p.nHa = 6f * on; p.fHa = -6f * on
+                p.nKb = (10f + 14f * pull) * on; p.fKb = (10f + 12f * pull) * on
+                p.dx = (-3f * pull) * on
             }
             else -> {} // مكتبة الحركات تُحسب قبل when
         }
