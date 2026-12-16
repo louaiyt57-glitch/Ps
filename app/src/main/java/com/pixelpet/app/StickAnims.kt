@@ -60,6 +60,8 @@ enum class SAnim(val front: Boolean = false, val loop: Boolean = true, val snapp
     RAKE, CAST(false, false, true), WRING, POUR, BRUSH, WHIP(false, false, true),
     // ── دفعة جديدة: نسج وتسلّق سُلَّم وتثبيت أوتاد وتلميع وقفز حواجز وقرص خزنة ──
     WEAVE, LADDER, STAKE(false, false, true), POLISH, HURDLE(false, false, true), DIAL,
+    // ── دفعة جديدة: حياكة ورمي قوس وقرع جرس ونخل ومسح رفّ عالٍ وتحليق ──
+    KNIT, ARCHER(false, false, true), BELLRING, SIEVE, SHELFWIPE, GLIDE,
     // ── مكتبة 150 حركة: 30 إيماءة ذراع × 5 وقفات (المنطق في StickMoves.kt) ──
     M001(false, false, true), M002(false, false, true), M003(false, false, true), M004(false, false, true), M005(false, false, true),
     M006(false, false, true), M007(false, false, true), M008(false, false, true), M009(false, false, true), M010(false, false, true),
@@ -1741,6 +1743,99 @@ object StickAnims {
                 p.nHa = 6f * on; p.fHa = -6f * on
                 p.nKb = (10f + 14f * pull) * on; p.fKb = (10f + 12f * pull) * on
                 p.dx = (-3f * pull) * on
+            }
+            SAnim.KNIT -> { // حياكة: الرأس منحنٍ واليدان معاً أمام البطن، الإبرتان تتناوبان بلمسات صغيرة سريعة والجسم يتأرجح قليلاً
+                val on = ease(t / 0.22f) * (1f - ease((t - 2.20f) / 0.30f))
+                val hold = ease((t - 0.08f) / 0.26f) * (1f - ease((t - 1.92f) / 0.26f))
+                val ph = w(t, 2.4f); val ph2 = w(t, 2.4f, 0.25f)
+                p.lean = (14f + 2f * ph) * hold * on
+                p.head = (24f + 3f * ph2) * hold * on
+                p.nSa = (26f + 8f * ph) * hold * on
+                p.nEb = (92f + 18f * ph2) * hold * on
+                p.fSa = (26f - 8f * ph) * hold * on
+                p.fEb = (92f - 18f * ph2) * hold * on
+                p.nHa = 4f * hold * on; p.fHa = -4f * hold * on
+                p.nKb = (12f + 3f * ph) * hold * on; p.fKb = (12f - 3f * ph) * hold * on
+                p.dx = (0.8f * ph) * hold * on
+            }
+            SAnim.ARCHER -> { // رمي قوس: وقفة جانبية، ذراع ممتدة أماماً بالقوس والأخرى تسحب الوتر إلى الخد ثم تفلته فتنفتح اليدان
+                val on = ease(t / 0.18f) * (1f - ease((t - 2.20f) / 0.30f))
+                val raise = ease((t - 0.06f) / 0.30f) * (1f - ease((t - 1.86f) / 0.30f))
+                val draw = ease((t - 0.44f) / 0.36f) * (1f - ease((t - 1.10f) / 0.08f))
+                val rel = ease((t - 1.10f) / 0.10f) * (1f - ease((t - 1.58f) / 0.40f))
+                p.rot = 8f * raise * on
+                p.lean = (-4f * draw + 8f * rel) * on
+                p.head = (4f * raise + 4f * rel) * on
+                p.nSa = 96f * raise * on
+                p.nEb = (4f + 2f * rel) * raise * on
+                p.fSa = (80f + 26f * rel - 6f * draw) * raise * on
+                p.fEb = (16f + 112f * draw - 100f * rel) * raise * on
+                p.nHa = (16f - 4f * rel) * raise * on; p.fHa = (-14f + 4f * rel) * raise * on
+                p.nKb = (10f + 8f * draw) * on; p.fKb = (8f + 6f * draw) * on
+                p.dx = (-3f * draw + 4f * rel) * on
+            }
+            SAnim.BELLRING -> { // قرع جرس: اليدان معاً فوق الرأس تمسكان حبلاً، ثم تنزلان بالجسم كله مع ثني الركبتين وترتفعان مرتين
+                val on = ease(t / 0.18f) * (1f - ease((t - 2.26f) / 0.30f))
+                val hang = ease((t - 0.06f) / 0.26f) * (1f - ease((t - 1.90f) / 0.30f))
+                val p1 = ease((t - 0.34f) / 0.28f) * (1f - ease((t - 0.72f) / 0.32f))
+                val p2 = ease((t - 1.10f) / 0.26f) * (1f - ease((t - 1.52f) / 0.34f))
+                val pull = max(p1, p2)
+                p.lean = (4f + 10f * pull) * on
+                p.head = (-10f * hang + 12f * pull) * on
+                p.nSa = (174f - 88f * pull) * hang * on
+                p.nEb = (10f + 22f * pull) * hang * on
+                p.fSa = (174f - 88f * pull) * hang * on
+                p.fEb = (10f + 22f * pull) * hang * on
+                p.nHa = (2f + 14f * pull) * on; p.fHa = (-2f - 8f * pull) * on
+                p.nKb = (4f + 46f * pull) * on; p.fKb = (4f + 38f * pull) * on
+                p.dx = (1.5f * pull) * on
+            }
+            SAnim.SIEVE -> { // نخل: الذراعان ممدودتان أمام الخصر واليدان تهزّان الغربال يميناً ويساراً بسرعة والجسم يتمايل معهما
+                val on = ease(t / 0.20f) * (1f - ease((t - 2.16f) / 0.30f))
+                val hold = ease((t - 0.06f) / 0.24f) * (1f - ease((t - 1.88f) / 0.28f))
+                val sx = w(t, 3.0f); val sy = w(t, 3.0f, 0.25f)
+                p.lean = (10f + 2f * sx) * hold * on
+                p.head = 16f * hold * on
+                p.nSa = (62f + 12f * sx) * hold * on
+                p.nEb = (58f + 14f * sy) * hold * on
+                p.fSa = (62f - 12f * sx) * hold * on
+                p.fEb = (58f - 14f * sy) * hold * on
+                p.nHa = 6f * hold * on; p.fHa = -6f * hold * on
+                p.nKb = (14f + 4f * sx) * hold * on; p.fKb = (14f - 4f * sx) * hold * on
+                p.dx = (2.6f * sx) * hold * on
+            }
+            SAnim.SHELFWIPE -> { // مسح رفّ عالٍ: الذراعان مرفوعتان عالياً تكتسحان يميناً ويساراً أمام الرأس والجسم يرتفع على أطراف الأصابع
+                val on = ease(t / 0.20f) * (1f - ease((t - 2.20f) / 0.30f))
+                val hold = ease((t - 0.10f) / 0.28f) * (1f - ease((t - 1.90f) / 0.28f))
+                val sw = w(t, 1.3f)
+                p.lean = (-4f + 5f * sw) * hold * on
+                p.head = (-10f - 4f * sw) * hold * on
+                p.nSa = (168f + 30f * sw) * hold * on
+                p.nEb = (16f + 6f * sw) * hold * on
+                p.fSa = (168f + 30f * sw) * hold * on
+                p.fEb = (16f + 6f * sw) * hold * on
+                p.nHa = (4f + 3f * sw) * hold * on; p.fHa = (-4f + 3f * sw) * hold * on
+                p.nKb = 4f * hold * on; p.fKb = 4f * hold * on
+                p.lift = (2.5f * abs(sw)) * hold * on
+                p.dx = (2f * sw) * hold * on
+            }
+            SAnim.GLIDE -> { // تحليق: الذراعان مفرودتان كجناحين، الجسم يميل مع الانعطاف ويهبط ثم يعلو والركبة الخلفية تنثني في الهواء
+                val on = ease(t / 0.24f) * (1f - ease((t - 2.20f) / 0.34f))
+                val hold = ease((t - 0.06f) / 0.30f) * (1f - ease((t - 1.86f) / 0.32f))
+                val bank = w(t, 0.75f); val up = w(t, 1.5f)
+                p.rot = 8f * bank * hold * on
+                p.lean = (22f + 3f * up) * hold * on
+                p.head = -14f * hold * on
+                p.nSa = (78f + 12f * bank) * hold * on
+                p.nEb = 6f * hold * on
+                p.fSa = (78f - 12f * bank) * hold * on
+                p.fEb = 6f * hold * on
+                p.nHa = (-8f + 4f * bank) * hold * on
+                p.fHa = (24f - 4f * bank) * hold * on
+                p.nKb = (8f + 6f * up) * hold * on
+                p.fKb = (34f - 6f * up) * hold * on
+                p.lift = (10f + 4f * up) * hold * on
+                p.dx = (6f * bank) * hold * on
             }
             else -> {} // مكتبة الحركات تُحسب قبل when
         }
