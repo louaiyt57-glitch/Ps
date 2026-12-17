@@ -62,6 +62,8 @@ enum class SAnim(val front: Boolean = false, val loop: Boolean = true, val snapp
     WEAVE, LADDER, STAKE(false, false, true), POLISH, HURDLE(false, false, true), DIAL,
     // ── دفعة جديدة: حياكة ورمي قوس وقرع جرس ونخل ومسح رفّ عالٍ وتحليق ──
     KNIT, ARCHER(false, false, true), BELLRING, SIEVE, SHELFWIPE, GLIDE,
+    // ── دفعة جديدة: قطف من غصن ونحت الخشب وإشعال النار ورسم على جدار واستطلاع بمنظار وقيادة أوركسترا ──
+    PLUCK, CARVE, STOKE(false, false, true), SKETCH, SCOUT, CONDUCT,
     // ── مكتبة 150 حركة: 30 إيماءة ذراع × 5 وقفات (المنطق في StickMoves.kt) ──
     M001(false, false, true), M002(false, false, true), M003(false, false, true), M004(false, false, true), M005(false, false, true),
     M006(false, false, true), M007(false, false, true), M008(false, false, true), M009(false, false, true), M010(false, false, true),
@@ -1836,6 +1838,82 @@ object StickAnims {
                 p.fKb = (34f - 6f * up) * hold * on
                 p.lift = (10f + 4f * up) * hold * on
                 p.dx = (6f * bank) * hold * on
+            }
+            SAnim.PLUCK -> { // قطف من غصن عالٍ: الجسم يرتفع على الأطراف وذراع تمتد عالياً وتشدّ الثمرة للأسفل، والذراع الأخرى تلتقط بالتناوب ثم تنزل نحو السلة
+                val on = ease(t / 0.22f) * (1f - ease((t - 2.42f) / 0.34f))
+                val v = w(t, 1.1f)
+                val rN = max(0f, v); val dN = max(0f, -v)
+                val rF = dN; val dF = rN
+                val up = max(rN, rF)
+                p.lean = (-8f * rN + 11f * dN) * on
+                p.head = (-17f * rN + 17f * dN) * on
+                p.nSa = (96f + 74f * rN - 44f * dN) * on; p.nEb = (20f + 10f * rN + 46f * dN) * on
+                p.fSa = (96f + 74f * rF - 44f * dF) * on; p.fEb = (20f + 10f * rF + 46f * dF) * on
+                p.nHa = 5f * on; p.fHa = -5f * on
+                p.nKb = (4f + 10f * up) * on; p.fKb = (4f + 10f * up) * on
+                p.lift = 2.4f * up * on
+            }
+            SAnim.CARVE -> { // نحت الخشب: انحناء خفيف والرأس مطرق، يد تثبّت القطعة أمام الصدر والأخرى تدفع السكين بعيداً بلمسات قصيرة سريعة
+                val on = ease(t / 0.24f) * (1f - ease((t - 2.26f) / 0.34f))
+                val hold = ease((t - 0.06f) / 0.24f) * (1f - ease((t - 2.00f) / 0.28f))
+                val push = max(0f, w(t, 1.8f)); val ret = max(0f, -w(t, 1.8f))
+                p.lean = (15f + 3f * push) * hold * on
+                p.head = (17f + 2f * push) * hold * on
+                p.nSa = (30f + 9f * push) * hold * on; p.nEb = (84f - 34f * push + 10f * ret) * hold * on
+                p.fSa = 40f * hold * on; p.fEb = (78f - 8f * push) * hold * on
+                p.nHa = 6f * hold * on; p.fHa = -6f * hold * on
+                p.nKb = 13f * hold * on; p.fKb = 11f * hold * on
+                p.dx = 0.8f * push * hold * on
+            }
+            SAnim.STOKE -> { // إشعال النار: قرفصاء منخفضة أمام الموقد، اليدان تدفعان عصا طويلة إلى الأمام وتشدّانها بطعنات سريعة والجذع يتأرجح
+                val on = ease(t / 0.22f) * (1f - ease((t - 2.14f) / 0.32f))
+                val jab = w(t, 1.5f); val jab2 = w(t, 1.5f, 0.1f)
+                p.lean = (25f + 5f * jab) * on
+                p.head = (-13f + 3f * jab) * on
+                p.nSa = (68f + 10f * jab) * on; p.nEb = (42f - 24f * jab) * on
+                p.fSa = (76f + 10f * jab2) * on; p.fEb = (38f - 20f * jab2) * on
+                p.nHa = 36f * on; p.fHa = 32f * on
+                p.nKb = (58f + 4f * jab) * on; p.fKb = 56f * on
+                p.dx = 1.8f * jab * on; p.rot = 1.5f * jab * on
+            }
+            SAnim.SKETCH -> { // رسم على جدار: ذراع ممدودة أماماً ترسم أقواساً سريعة صعوداً وهبوطاً واليد الأخرى تحمل اللوحة عند الخصر، ثم يتراجع خطوة ويميل برأسه يتفحّص
+                val on = ease(t / 0.20f) * (1f - ease((t - 2.30f) / 0.34f))
+                val draw = w(t, 1.4f)
+                val back = ease((t - 1.72f) / 0.26f) * (1f - ease((t - 2.16f) / 0.20f))
+                val act = (1f - 0.55f * back)
+                p.lean = (6f - 13f * back) * on
+                p.head = (-4f + 9f * draw + 6f * back) * on
+                p.nSa = (96f + 26f * draw) * act * on; p.nEb = (30f + 20f * draw) * act * on
+                p.fSa = (26f + 12f * back) * on; p.fEb = (84f - 10f * back) * on
+                p.nHa = (5f - 8f * back) * on; p.fHa = (-5f - 12f * back) * on
+                p.nKb = 8f * on; p.fKb = (8f + 8f * back) * on
+                p.dx = -1.8f * back * on
+            }
+            SAnim.SCOUT -> { // استطلاع بمنظار: يد ترفع المنظار إلى العين والأخرى تسنده أماماً، والجسم يمسح الأفق ببطء يميناً ويساراً ثم يخفض المنظار ويميل متفحّصاً
+                val on = ease(t / 0.24f) * (1f - ease((t - 2.44f) / 0.34f))
+                val hold = ease((t - 0.08f) / 0.28f) * (1f - ease((t - 2.10f) / 0.30f))
+                val scan = w(t, 0.40f)
+                p.lean = (6f + 3f * scan) * hold * on
+                p.head = (-4f + 10f * scan) * hold * on
+                p.rot = 2.4f * scan * hold * on
+                p.nSa = (100f + 6f * scan) * hold * on; p.nEb = 128f * hold * on
+                p.fSa = (72f + 8f * scan) * hold * on; p.fEb = 50f * hold * on
+                p.nHa = 6f * hold * on; p.fHa = -6f * hold * on
+                p.nKb = 6f * hold * on; p.fKb = 6f * hold * on
+                p.dx = 2.6f * scan * hold * on
+            }
+            SAnim.CONDUCT -> { // قيادة أوركسترا: الذراع القريبة عالية تكتسح أقواساً واسعة والبعيدة ترسم نبضة أخفض، والركبتان تنبضان مع الإيقاع
+                val on = ease(t / 0.24f) * (1f - ease((t - 2.42f) / 0.34f))
+                val hold = ease((t - 0.06f) / 0.26f) * (1f - ease((t - 2.12f) / 0.28f))
+                val sw = w(t, 1.0f); val sw2 = w(t, 2.0f, 0.25f)
+                p.lean = (4f + 6f * sw) * hold * on
+                p.rot = 3f * sw * hold * on
+                p.head = (-6f + 5f * sw2) * hold * on
+                p.nSa = (122f + 34f * sw) * hold * on; p.nEb = (40f + 26f * sw2) * hold * on
+                p.fSa = (72f + 24f * sw2) * hold * on; p.fEb = (68f - 20f * sw) * hold * on
+                p.nHa = 5f * hold * on; p.fHa = -5f * hold * on
+                p.nKb = (8f + 7f * max(0f, sw2)) * hold * on; p.fKb = (8f + 7f * max(0f, -sw2)) * hold * on
+                p.lift = 1.6f * abs(sw2) * hold * on
             }
             else -> {} // مكتبة الحركات تُحسب قبل when
         }
