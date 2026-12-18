@@ -76,7 +76,9 @@ class MovePreviewTest {
             SAnim.KNIT to 2.5f, SAnim.ARCHER to 2.5f, SAnim.BELLRING to 2.5f,
             SAnim.SIEVE to 2.4f, SAnim.SHELFWIPE to 2.5f, SAnim.GLIDE to 2.5f,
             SAnim.PLUCK to 2.8f, SAnim.CARVE to 2.6f, SAnim.STOKE to 2.5f,
-            SAnim.SKETCH to 2.6f, SAnim.SCOUT to 2.8f, SAnim.CONDUCT to 2.8f)
+            SAnim.SKETCH to 2.6f, SAnim.SCOUT to 2.8f, SAnim.CONDUCT to 2.8f,
+            SAnim.PUMP to 2.6f, SAnim.POTTERY to 2.6f, SAnim.TAICHI to 2.8f,
+            SAnim.KITE to 2.8f, SAnim.SQUEEGEE to 2.5f, SAnim.STACK to 2.6f)
         for ((a, d) in durs) sheet(a, d, File(dir, "${a.name.lowercase()}.svg"))
         println("SHEETS " + dir.absolutePath)
     }

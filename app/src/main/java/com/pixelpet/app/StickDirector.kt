@@ -200,7 +200,7 @@ class StickDirector(val density: Float, var screenW: Int, private val rnd: Rando
     var auto = true
 
     private val sp get() = 46f * density           // التباعد المريح بين الشخصيات
-    private val SCENE_COUNT = 85                   // 0..84: كل المشاهد بما فيها القتال
+    private val SCENE_COUNT = 89                   // 0..88: كل المشاهد بما فيها القتال
     private val SCENE_SOFT = 81                    // بلا القتال: 12..14 تُستثنى داخل startScene
     /** عدد المشاهد، يقرأه الاختبار كي لا يفوته مشهد جديد. */
     val sceneCount get() = SCENE_COUNT
@@ -377,6 +377,10 @@ class StickDirector(val density: Float, var screenW: Int, private val rnd: Rando
             82 -> sceneCarvers(sh)
             83 -> sceneCampfire(sh)
             84 -> sceneScoutHill(sh)
+            85 -> sceneBikeShop(sh)
+            86 -> scenePottery(sh)
+            87 -> sceneBoxes(sh)
+            88 -> sceneKitePark(sh)
             else -> sceneBowl(sh)
         }
     }
@@ -1740,7 +1744,9 @@ class StickDirector(val density: Float, var screenW: Int, private val rnd: Rando
         SAnim.KNIT to SEmote.NONE, SAnim.ARCHER to SEmote.NONE, SAnim.BELLRING to SEmote.NONE,
         SAnim.SIEVE to SEmote.NONE, SAnim.SHELFWIPE to SEmote.NONE, SAnim.GLIDE to SEmote.NONE,
         SAnim.PLUCK to SEmote.NONE, SAnim.CARVE to SEmote.NONE, SAnim.STOKE to SEmote.NONE,
-        SAnim.SKETCH to SEmote.NONE, SAnim.SCOUT to SEmote.NONE, SAnim.CONDUCT to SEmote.NONE
+        SAnim.SKETCH to SEmote.NONE, SAnim.SCOUT to SEmote.NONE, SAnim.CONDUCT to SEmote.NONE,
+        SAnim.PUMP to SEmote.NONE, SAnim.POTTERY to SEmote.NONE, SAnim.TAICHI to SEmote.NONE,
+        SAnim.KITE to SEmote.NONE, SAnim.SQUEEGEE to SEmote.NONE, SAnim.STACK to SEmote.NONE
     ) + (0 until StickMoves.COUNT).map { SAnim.values()[SAnim.M001.ordinal + it] to SEmote.NONE }
 
     /** إيماءات كل طباع: هوية الشخصية تظهر حتى في نقرة عابرة، ومن مكتبة الـ150 ما يناسبها. */
@@ -1764,7 +1770,9 @@ class StickDirector(val density: Float, var screenW: Int, private val rnd: Rando
         SAnim.WEAVE to SEmote.NONE, SAnim.LADDER to SEmote.NONE, SAnim.STAKE to SEmote.NONE,
         SAnim.POLISH to SEmote.NONE, SAnim.HURDLE to SEmote.NONE, SAnim.DIAL to SEmote.NONE,
         SAnim.KNIT to SEmote.NONE, SAnim.ARCHER to SEmote.NONE, SAnim.BELLRING to SEmote.NONE,
-        SAnim.SIEVE to SEmote.NONE, SAnim.SHELFWIPE to SEmote.NONE, SAnim.GLIDE to SEmote.NONE) }
+        SAnim.SIEVE to SEmote.NONE, SAnim.SHELFWIPE to SEmote.NONE, SAnim.GLIDE to SEmote.NONE,
+        SAnim.PUMP to SEmote.NONE, SAnim.POTTERY to SEmote.NONE, SAnim.TAICHI to SEmote.NONE,
+        SAnim.KITE to SEmote.NONE, SAnim.SQUEEGEE to SEmote.NONE, SAnim.STACK to SEmote.NONE) }
 
     /** نقرة على شخصية: تحيّيك بإشارة موجّهة إليك بحسب طباعه، وجار يلتفت إليها. */
     fun onTap(i: Int) {
@@ -2812,6 +2820,103 @@ class StickDirector(val density: Float, var screenW: Int, private val rnd: Rando
         sketcher.call { fx.rays(sketcher.x, chest() * 1.4f, gold, 0.7f) }
         painter.play(SAnim.BOW, 1.2f, SEmote.NONE)
         kid.play(SAnim.CHEER, 1.4f, SEmote.NONE)
+    }
+
+    /** ورشة الدراجات: ميكانيكيان ينفخان العجلين بالمنفاخ، وثالث جاثٍ يفحص العجل ثم ينفض يديه، وصبي يتفرّج، وصاحب الورشة يصفّق. */
+    private fun sceneBikeShop(sh: List<StickActor>) {
+        val o = sh.sortedBy { it.x }
+        val pumper1 = o[0]; val pumper2 = o[1]; val kneeler = o[2]; val kid = o[3]; val owner = o[4]
+        val spots = listOf(0.08f, 0.28f, 0.50f, 0.70f, 0.90f).map { f -> lo() + (hi() - lo()) * f }
+        listOf(pumper1, pumper2, kneeler, kid, owner).forEachIndexed { i, a -> a.go(spots[i]) }
+        listOf(pumper1, pumper2, kneeler, kid, owner).forEach { it.wait(0.25f); it.face(hi()) }
+        pumper1.play(SAnim.PUMP, 2.6f, SEmote.NONE)
+        pumper1.call { fx.dustCloud(pumper1.x + 16f * density, 0.35f, Color.parseColor("#CFD8DC")) }
+        pumper2.wait(0.35f); pumper2.play(SAnim.PUMP, 2.6f, SEmote.NONE)
+        pumper2.call { fx.dustCloud(pumper2.x + 16f * density, 0.35f, Color.parseColor("#CFD8DC")) }
+        kneeler.wait(0.2f); kneeler.play(SAnim.KNEEL, 1.6f, SEmote.NONE)
+        kneeler.play(SAnim.CRANK, 1.8f, SEmote.NONE)
+        kneeler.play(SAnim.DUSTOFF, 1.4f, SEmote.NONE)
+        kid.play(SAnim.POINT, 1.4f, SEmote.NONE)
+        kid.play(SAnim.WAVE, 1.4f, SEmote.NONE)
+        owner.play(SAnim.CLAP, 1.4f, SEmote.NONE)
+        pumper1.play(SAnim.THUMBS, 1.2f, SEmote.NONE)
+        pumper2.play(SAnim.WAVE, 1.4f, SEmote.NONE)
+        kneeler.play(SAnim.SALUTE, 1.2f, SEmote.NONE)
+        kid.play(SAnim.CHEER, 1.4f, SEmote.NONE)
+        owner.call { fx.burst(owner.x, chest(), gold, 0.8f) }
+    }
+
+    /** ورشة الخزّاف: خزّافان على الدولابين يشكّلان الطين، ورسّامة تلوّن الإناء بالفرشاة، وطفل يطلّ من بينهما ثم يصفّق. */
+    private fun scenePottery(sh: List<StickActor>) {
+        val o = sh.sortedBy { it.x }
+        val potterA = o[0]; val potterB = o[1]; val painter = o[2]; val kid = o[3]; val teacher = o[4]
+        val spots = listOf(0.08f, 0.30f, 0.50f, 0.70f, 0.90f).map { f -> lo() + (hi() - lo()) * f }
+        listOf(potterA, potterB, painter, kid, teacher).forEachIndexed { i, a -> a.go(spots[i]) }
+        listOf(potterA, potterB, teacher).forEach { it.wait(0.25f); it.face(hi()) }
+        painter.wait(0.25f); painter.face(potterB.x)
+        kid.wait(0.25f); kid.face(potterA.x)
+        potterA.play(SAnim.POTTERY, 2.6f, SEmote.NONE)
+        potterA.call { fx.swirl(potterA.x + 14f * density, chest() * 0.7f, Color.parseColor("#D7A98C"), 0.6f) }
+        potterB.wait(0.3f); potterB.play(SAnim.KNEAD, 1.8f, SEmote.NONE)
+        potterB.play(SAnim.POTTERY, 2.4f, SEmote.NONE)
+        potterB.call { fx.swirl(potterB.x + 14f * density, chest() * 0.7f, Color.parseColor("#C98E6B"), 0.6f) }
+        painter.play(SAnim.BRUSH, 2.4f, SEmote.NONE)
+        painter.call { fx.burst(painter.x + 20f * density, chest(), Color.parseColor("#F48FB1"), 0.5f) }
+        kid.play(SAnim.PEER, 1.6f, SEmote.NONE)
+        kid.play(SAnim.CLAP, 1.4f, SEmote.NONE)
+        teacher.play(SAnim.THUMBS, 1.2f, SEmote.NONE)
+        potterA.play(SAnim.VICTORY, 1.4f, SEmote.NONE)
+        potterA.call { fx.rays(potterA.x, chest() * 1.4f, gold, 0.7f) }
+        potterB.play(SAnim.BOW, 1.2f, SEmote.NONE)
+        painter.play(SAnim.WAVE, 1.4f, SEmote.NONE)
+        teacher.play(SAnim.CHEER, 1.4f, SEmote.NONE)
+        kid.play(SAnim.HOPSCOTCH, 1.6f, SEmote.NONE)
+    }
+
+    /** مستودع الصناديق: عاملان يرفعان الصناديق من الأرض إلى رفّ عالٍ، وكاتب جرد يشير ويعدّ، وطفل يقلّدهما، ومشرف يصفّق. */
+    private fun sceneBoxes(sh: List<StickActor>) {
+        val o = sh.sortedBy { it.x }
+        val lifterA = o[0]; val lifterB = o[1]; val clerk = o[2]; val kid = o[3]; val boss = o[4]
+        val spots = listOf(0.08f, 0.28f, 0.50f, 0.70f, 0.90f).map { f -> lo() + (hi() - lo()) * f }
+        listOf(lifterA, lifterB, clerk, kid, boss).forEachIndexed { i, a -> a.go(spots[i]) }
+        listOf(lifterA, lifterB, clerk, kid, boss).forEach { it.wait(0.25f); it.face(hi()) }
+        lifterA.play(SAnim.STACK, 2.6f, SEmote.NONE)
+        lifterA.call { fx.dustCloud(lifterA.x, 0.3f, Color.parseColor("#D7CCC8")) }
+        lifterB.wait(0.4f); lifterB.play(SAnim.STACK, 2.6f, SEmote.NONE)
+        lifterB.call { fx.dustCloud(lifterB.x, 0.3f, Color.parseColor("#D7CCC8")) }
+        clerk.play(SAnim.POINT, 1.4f, SEmote.NONE)
+        clerk.play(SAnim.CARRY, 1.8f, SEmote.NONE)
+        kid.wait(0.5f); kid.play(SAnim.HOIST, 1.6f, SEmote.NONE)
+        kid.play(SAnim.WAVE, 1.4f, SEmote.NONE)
+        boss.play(SAnim.CLAP, 1.4f, SEmote.NONE)
+        lifterA.play(SAnim.THUMBS, 1.2f, SEmote.NONE)
+        lifterB.play(SAnim.BOW, 1.2f, SEmote.NONE)
+        clerk.play(SAnim.THUMBS, 1.2f, SEmote.NONE)
+        kid.play(SAnim.CHEER, 1.4f, SEmote.NONE)
+        boss.call { fx.burst(boss.x, chest(), gold, 0.8f) }
+    }
+
+    /** حديقة الطائرات الورقية: اثنان يطيّران طائرتيهما والجسم مائل للخلف، واثنان يتمرّنان على دفع التايتشي ببطء، وطفل يتنقّل بينهم. */
+    private fun sceneKitePark(sh: List<StickActor>) {
+        val o = sh.sortedBy { it.x }
+        val kiterA = o[0]; val taiA = o[1]; val kiterB = o[2]; val taiB = o[3]; val kid = o[4]
+        val spots = listOf(0.08f, 0.30f, 0.52f, 0.74f, 0.92f).map { f -> lo() + (hi() - lo()) * f }
+        listOf(kiterA, taiA, kiterB, taiB, kid).forEachIndexed { i, a -> a.go(spots[i]) }
+        listOf(kiterA, taiA, kiterB, taiB, kid).forEach { it.wait(0.25f); it.face(hi()) }
+        kiterA.play(SAnim.KITE, 2.8f, SEmote.NONE)
+        kiterA.call { fx.gust(kiterA.x + 20f * density, chest() * 1.6f, 1f, 0.6f) }
+        taiA.play(SAnim.TAICHI, 2.8f, SEmote.NONE)
+        kiterB.wait(0.4f); kiterB.play(SAnim.KITE, 2.8f, SEmote.NONE)
+        kiterB.call { fx.gust(kiterB.x + 20f * density, chest() * 1.6f, 1f, 0.5f) }
+        taiB.wait(0.3f); taiB.play(SAnim.TAICHI, 2.8f, SEmote.NONE)
+        kid.play(SAnim.HOPSCOTCH, 1.8f, SEmote.NONE)
+        kid.play(SAnim.POINT, 1.4f, SEmote.NONE)
+        taiA.play(SAnim.BALANCE, 2.0f, SEmote.NONE)
+        taiB.play(SAnim.STRETCH, 1.4f, SEmote.NONE)
+        kiterA.play(SAnim.GLIDE, 2.0f, SEmote.NONE)
+        kiterB.play(SAnim.THUMBS, 1.2f, SEmote.NONE)
+        kid.play(SAnim.CHEER, 1.4f, SEmote.NONE)
+        taiA.call { fx.rays(taiA.x, chest() * 1.4f, gold, 0.7f) }
     }
 
     fun onDrop(i: Int) {

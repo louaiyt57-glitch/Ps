@@ -64,6 +64,8 @@ enum class SAnim(val front: Boolean = false, val loop: Boolean = true, val snapp
     KNIT, ARCHER(false, false, true), BELLRING, SIEVE, SHELFWIPE, GLIDE,
     // ── دفعة جديدة: قطف من غصن ونحت الخشب وإشعال النار ورسم على جدار واستطلاع بمنظار وقيادة أوركسترا ──
     PLUCK, CARVE, STOKE(false, false, true), SKETCH, SCOUT, CONDUCT,
+    // ── دفعة جديدة: منفاخ دراجة وخزّاف ودفع تايتشي وتطيير طائرة ورقية ومسّاحة زجاج ورفع صناديق ──
+    PUMP, POTTERY, TAICHI, KITE, SQUEEGEE, STACK,
     // ── مكتبة 150 حركة: 30 إيماءة ذراع × 5 وقفات (المنطق في StickMoves.kt) ──
     M001(false, false, true), M002(false, false, true), M003(false, false, true), M004(false, false, true), M005(false, false, true),
     M006(false, false, true), M007(false, false, true), M008(false, false, true), M009(false, false, true), M010(false, false, true),
@@ -1914,6 +1916,77 @@ object StickAnims {
                 p.nHa = 5f * hold * on; p.fHa = -5f * hold * on
                 p.nKb = (8f + 7f * max(0f, sw2)) * hold * on; p.fKb = (8f + 7f * max(0f, -sw2)) * hold * on
                 p.lift = 1.6f * abs(sw2) * hold * on
+            }
+            SAnim.PUMP -> { // منفاخ دراجة: انحناء أماماً واليدان تمسكان المقبض وتضغطان للأسفل مع ثني الركبتين ثم ترتفعان
+                val on = ease(t / 0.22f) * (1f - ease((t - 2.10f) / 0.34f))
+                val dn = w(t, 1.4f)
+                val push = max(0f, dn); val rise = max(0f, -dn)
+                p.lean = (22f + 14f * push - 8f * rise) * on
+                p.head = (12f + 7f * push) * on
+                p.nSa = (48f + 24f * push - 14f * rise) * on; p.nEb = (54f - 26f * push + 18f * rise) * on
+                p.fSa = (48f + 24f * push - 14f * rise) * on; p.fEb = (54f - 26f * push + 18f * rise) * on
+                p.nHa = 14f * on; p.fHa = 12f * on
+                p.nKb = (16f + 30f * push) * on; p.fKb = (16f + 30f * push) * on
+                p.dx = 0.8f * push * on
+            }
+            SAnim.POTTERY -> { // خزّاف على الدولاب: جلوس منخفض وانحناء واليدان تحيطان بالطينة وتتشكلان ببطء مع دورانها
+                val on = ease(t / 0.24f) * (1f - ease((t - 2.20f) / 0.34f))
+                val sp = w(t, 1.6f); val sp2 = w(t, 1.6f, 0.25f); val slow = w(t, 0.5f)
+                p.lean = (30f + 3f * slow) * on
+                p.head = (18f + 2f * slow) * on
+                p.nSa = (66f + 6f * sp) * on; p.nEb = (50f + 10f * sp2) * on
+                p.fSa = (66f + 6f * sp2) * on; p.fEb = (50f - 10f * sp) * on
+                p.nHa = (58f + 2f * slow) * on; p.fHa = 56f * on
+                p.nKb = (72f + 2f * slow) * on; p.fKb = 70f * on
+                p.dx = 1.2f * slow * on
+            }
+            SAnim.TAICHI -> { // دفع تايتشي: حركة بطيئة متدفقة، الذراعان تدفعان أماماً ثم تنسحبان إلى الصدر والوزن يتنقل بركبتين لينتين
+                val on = ease(t / 0.28f) * (1f - ease((t - 2.24f) / 0.36f))
+                val fl = w(t, 0.45f)
+                val fwd = max(0f, fl); val back = max(0f, -fl)
+                p.lean = (4f + 9f * fwd - 7f * back) * on
+                p.head = (-4f - 4f * fwd) * on
+                p.rot = 3f * fl * on
+                p.nSa = (56f + 46f * fwd - 22f * back) * on; p.nEb = (74f - 46f * fwd + 28f * back) * on
+                p.fSa = (56f + 46f * fwd - 22f * back) * on; p.fEb = (74f - 54f * fwd + 30f * back) * on
+                p.nHa = (10f + 8f * fwd - 6f * back) * on; p.fHa = (10f + 8f * fwd - 6f * back) * on
+                p.nKb = (20f + 8f * fwd) * on; p.fKb = (20f + 8f * fwd) * on
+                p.dx = 3.2f * fl * on
+            }
+            SAnim.KITE -> { // تطيير طائرة ورقية: اليدان مرفوعتان أماماً تمسكان الخيط والجسم يميل للخلف ويشدّ الخيط في موجات
+                val on = ease(t / 0.24f) * (1f - ease((t - 2.18f) / 0.34f))
+                val tug = w(t, 0.9f); val pull = max(0f, tug); val slack = max(0f, -tug)
+                p.lean = (-14f - 6f * pull + 5f * slack) * on
+                p.head = (-14f - 3f * pull) * on
+                p.nSa = (128f + 14f * pull - 10f * slack) * on; p.nEb = (26f - 14f * pull + 10f * slack) * on
+                p.fSa = (118f + 14f * pull - 10f * slack) * on; p.fEb = (34f - 14f * pull + 10f * slack) * on
+                p.nHa = (14f - 8f * pull) * on; p.fHa = (-10f - 6f * pull) * on
+                p.nKb = (10f + 8f * pull) * on; p.fKb = (12f + 6f * pull) * on
+                p.dx = -1.6f * pull * on
+            }
+            SAnim.SQUEEGEE -> { // مسح الزجاج: ذراع ممدودة عالياً تمسح ضربة طويلة للأسفل والجسم ينزل على الركبتين ثم يعود على أطراف القدمين
+                val on = ease(t / 0.22f) * (1f - ease((t - 2.18f) / 0.34f))
+                val s = w(t, 0.85f)
+                val up = max(0f, s); val down = max(0f, -s)
+                p.lean = (6f + 6f * up - 9f * down) * on
+                p.head = (-10f + 10f * down) * on
+                p.nSa = (150f - 52f * down + 10f * up) * on; p.nEb = (18f + 26f * down) * on
+                p.fSa = (14f + 8f * down) * on; p.fEb = (22f - 6f * down) * on
+                p.nHa = 6f * down * on; p.fHa = -6f * on
+                p.nKb = (6f + 22f * down) * on; p.fKb = (6f + 22f * down) * on
+                p.lift = 2.2f * up * on
+            }
+            SAnim.STACK -> { // رفع صناديق: انحناء عميق مع ثني الركبتين لالتقاط الصندوق ثم انتصاب ورفع الذراعين عالياً لوضعه على رفّ ثم النزول من جديد
+                val on = ease(t / 0.24f) * (1f - ease((t - 2.24f) / 0.34f))
+                val c = w(t, 0.446f)
+                val bend = max(0f, -c); val high = max(0f, c)
+                p.lean = (42f * bend - 5f * high) * on
+                p.head = (16f * bend - 10f * high) * on
+                p.nSa = (52f - 3f * bend + 116f * high) * on; p.nEb = (18f + 30f * bend) * on
+                p.fSa = (52f - 3f * bend + 116f * high) * on; p.fEb = (18f + 30f * bend) * on
+                p.nHa = 34f * bend * on; p.fHa = 30f * bend * on
+                p.nKb = (10f + 64f * bend) * on; p.fKb = (10f + 60f * bend) * on
+                p.lift = 1.4f * high * on
             }
             else -> {} // مكتبة الحركات تُحسب قبل when
         }
