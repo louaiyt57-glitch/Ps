@@ -200,7 +200,7 @@ class StickDirector(val density: Float, var screenW: Int, private val rnd: Rando
     var auto = true
 
     private val sp get() = 46f * density           // التباعد المريح بين الشخصيات
-    private val SCENE_COUNT = 89                   // 0..88: كل المشاهد بما فيها القتال
+    private val SCENE_COUNT = 93                   // 0..92: كل المشاهد بما فيها القتال
     private val SCENE_SOFT = 81                    // بلا القتال: 12..14 تُستثنى داخل startScene
     /** عدد المشاهد، يقرأه الاختبار كي لا يفوته مشهد جديد. */
     val sceneCount get() = SCENE_COUNT
@@ -381,6 +381,10 @@ class StickDirector(val density: Float, var screenW: Int, private val rnd: Rando
             86 -> scenePottery(sh)
             87 -> sceneBoxes(sh)
             88 -> sceneKitePark(sh)
+            89 -> sceneConcert(sh)
+            90 -> sceneFencingHall(sh)
+            91 -> sceneWeldingShop(sh)
+            92 -> scenePaddleFestival(sh)
             else -> sceneBowl(sh)
         }
     }
@@ -1746,7 +1750,9 @@ class StickDirector(val density: Float, var screenW: Int, private val rnd: Rando
         SAnim.PLUCK to SEmote.NONE, SAnim.CARVE to SEmote.NONE, SAnim.STOKE to SEmote.NONE,
         SAnim.SKETCH to SEmote.NONE, SAnim.SCOUT to SEmote.NONE, SAnim.CONDUCT to SEmote.NONE,
         SAnim.PUMP to SEmote.NONE, SAnim.POTTERY to SEmote.NONE, SAnim.TAICHI to SEmote.NONE,
-        SAnim.KITE to SEmote.NONE, SAnim.SQUEEGEE to SEmote.NONE, SAnim.STACK to SEmote.NONE
+        SAnim.KITE to SEmote.NONE, SAnim.SQUEEGEE to SEmote.NONE, SAnim.STACK to SEmote.NONE,
+        SAnim.VIOLIN to SEmote.NONE, SAnim.FENCE to SEmote.NONE, SAnim.WELD to SEmote.NONE,
+        SAnim.FLAMENCO to SEmote.NONE, SAnim.DRUM to SEmote.NONE, SAnim.PADDLE to SEmote.NONE
     ) + (0 until StickMoves.COUNT).map { SAnim.values()[SAnim.M001.ordinal + it] to SEmote.NONE }
 
     /** إيماءات كل طباع: هوية الشخصية تظهر حتى في نقرة عابرة، ومن مكتبة الـ150 ما يناسبها. */
@@ -1772,7 +1778,9 @@ class StickDirector(val density: Float, var screenW: Int, private val rnd: Rando
         SAnim.KNIT to SEmote.NONE, SAnim.ARCHER to SEmote.NONE, SAnim.BELLRING to SEmote.NONE,
         SAnim.SIEVE to SEmote.NONE, SAnim.SHELFWIPE to SEmote.NONE, SAnim.GLIDE to SEmote.NONE,
         SAnim.PUMP to SEmote.NONE, SAnim.POTTERY to SEmote.NONE, SAnim.TAICHI to SEmote.NONE,
-        SAnim.KITE to SEmote.NONE, SAnim.SQUEEGEE to SEmote.NONE, SAnim.STACK to SEmote.NONE) }
+        SAnim.KITE to SEmote.NONE, SAnim.SQUEEGEE to SEmote.NONE, SAnim.STACK to SEmote.NONE,
+        SAnim.VIOLIN to SEmote.NONE, SAnim.FENCE to SEmote.NONE, SAnim.WELD to SEmote.NONE,
+        SAnim.FLAMENCO to SEmote.NONE, SAnim.DRUM to SEmote.NONE, SAnim.PADDLE to SEmote.NONE) }
 
     /** نقرة على شخصية: تحيّيك بإشارة موجّهة إليك بحسب طباعه، وجار يلتفت إليها. */
     fun onTap(i: Int) {
@@ -2917,6 +2925,108 @@ class StickDirector(val density: Float, var screenW: Int, private val rnd: Rando
         kiterB.play(SAnim.THUMBS, 1.2f, SEmote.NONE)
         kid.play(SAnim.CHEER, 1.4f, SEmote.NONE)
         taiA.call { fx.rays(taiA.x, chest() * 1.4f, gold, 0.7f) }
+    }
+
+    /** حفلة موسيقية: عازفا كمان يتقابلان وعازف طبلة بينهما، وراقصة فلامنكو تدقّ الأرض، وقائد يحرّك ذراعيه ثم يحيّي الجمهور. */
+    private fun sceneConcert(sh: List<StickActor>) {
+        val o = sh.sortedBy { it.x }
+        val violinA = o[0]; val drummer = o[1]; val violinB = o[2]; val dancer = o[3]; val conductor = o[4]
+        val spots = listOf(0.08f, 0.28f, 0.48f, 0.68f, 0.90f).map { f -> lo() + (hi() - lo()) * f }
+        listOf(violinA, drummer, violinB, dancer, conductor).forEachIndexed { i, a -> a.go(spots[i]) }
+        listOf(violinA, drummer, violinB, dancer).forEach { it.wait(0.25f); it.face(conductor.x) }
+        conductor.wait(0.25f); conductor.face(cx)
+        violinA.play(SAnim.VIOLIN, 2.6f, SEmote.NONE)
+        violinA.call { fx.swirl(violinA.x + 26f * density, chest() * 1.15f, Color.parseColor("#FFD54F"), 0.5f) }
+        drummer.wait(0.3f); drummer.play(SAnim.DRUM, 2.6f, SEmote.NONE)
+        drummer.call { fx.shockwave(drummer.x, chest() * 0.9f, 0.6f, Color.parseColor("#FF8A65")) }
+        violinB.wait(0.5f); violinB.play(SAnim.VIOLIN, 2.6f, SEmote.NONE)
+        violinB.call { fx.swirl(violinB.x + 26f * density, chest() * 1.15f, Color.parseColor("#CE93D8"), 0.5f) }
+        dancer.play(SAnim.FLAMENCO, 2.8f, SEmote.NONE)
+        dancer.call { fx.dustCloud(dancer.x, 0.7f, Color.parseColor("#F48FB1")) }
+        conductor.play(SAnim.CONDUCT, 2.6f, SEmote.NONE)
+        conductor.play(SAnim.BOW, 1.2f, SEmote.NONE)
+        violinA.play(SAnim.VICTORY, 1.4f, SEmote.NONE)
+        violinB.play(SAnim.THUMBS, 1.2f, SEmote.NONE)
+        drummer.play(SAnim.CLAP, 1.4f, SEmote.NONE)
+        dancer.play(SAnim.TWIRL, 1.6f, SEmote.NONE)
+        dancer.call { fx.rays(dancer.x, chest() * 1.3f, gold, 0.7f) }
+    }
+
+    /** صالة مبارزة: متنافسان يتقابلان بالسيف كلٌّ نحو الآخر، وطالب يكرر الاندفاع في الخلف، ومدرب يشير ثم يرفع يد النصر، وطفل يقلّده. */
+    private fun sceneFencingHall(sh: List<StickActor>) {
+        val o = sh.sortedBy { it.x }
+        val fencerA = o[0]; val student = o[1]; val fencerB = o[2]; val kid = o[3]; val coach = o[4]
+        val spots = listOf(0.10f, 0.28f, 0.60f, 0.72f, 0.90f).map { f -> lo() + (hi() - lo()) * f }
+        listOf(fencerA, student, fencerB, kid, coach).forEachIndexed { i, a -> a.go(spots[i]) }
+        fencerA.wait(0.25f); fencerA.face(fencerB.x)
+        fencerB.wait(0.25f); fencerB.face(fencerA.x)
+        student.wait(0.25f); student.face(fencerB.x)
+        kid.wait(0.25f); kid.face(fencerA.x)
+        coach.wait(0.25f); coach.face(fencerA.x)
+        fencerA.play(SAnim.FENCE, 2.4f, SEmote.NONE)
+        fencerA.call { fx.slash(fencerA.x + 30f * density, chest(), 1f, 28f * density, -0.4f, 0.4f, Color.parseColor("#E0E0E0")) }
+        fencerB.wait(0.2f); fencerB.play(SAnim.FENCE, 2.4f, SEmote.NONE)
+        fencerB.call { fx.slash(fencerB.x - 30f * density, chest(), -1f, 28f * density, -0.4f, 0.4f, Color.parseColor("#E0E0E0")) }
+        student.wait(0.5f); student.play(SAnim.LUNGE, 1.2f, SEmote.NONE)
+        kid.play(SAnim.STRETCH, 1.6f, SEmote.NONE)
+        kid.play(SAnim.KNOCK, 1.2f, SEmote.NONE)
+        coach.play(SAnim.POINT, 1.4f, SEmote.NONE)
+        coach.play(SAnim.VICTORY, 1.4f, SEmote.NONE)
+        coach.call { fx.rays(coach.x, chest() * 1.4f, gold, 0.7f) }
+        fencerA.play(SAnim.SALUTE, 1.4f, SEmote.NONE)
+        fencerB.play(SAnim.SALUTE, 1.4f, SEmote.NONE)
+        student.play(SAnim.CLAP, 1.4f, SEmote.NONE)
+        kid.play(SAnim.CHEER, 1.4f, SEmote.STAR)
+        fencerA.play(SAnim.HIGHFIVE, 1.4f, SEmote.NONE)
+    }
+
+    /** ورشة لحام: لحّامان جاثيان يلحمان بالتناوب، وحدّاد يطرق بالمطرقة، وطفل يستطلع ثم يرفع صندوقاً، وصاحب الورشة يصفّق. */
+    private fun sceneWeldingShop(sh: List<StickActor>) {
+        val o = sh.sortedBy { it.x }
+        val welderA = o[0]; val smith = o[1]; val welderB = o[2]; val kid = o[3]; val boss = o[4]
+        val spots = listOf(0.08f, 0.29f, 0.50f, 0.70f, 0.90f).map { f -> lo() + (hi() - lo()) * f }
+        listOf(welderA, smith, welderB, kid, boss).forEachIndexed { i, a -> a.go(spots[i]) }
+        listOf(welderA, smith, welderB, boss).forEach { it.wait(0.25f); it.face(hi()) }
+        kid.wait(0.25f); kid.face(welderA.x)
+        welderA.play(SAnim.WELD, 2.6f, SEmote.NONE)
+        welderA.call { fx.burst(welderA.x + 28f * density, chest() * 0.75f, Color.parseColor("#FFD54F"), 0.8f) }
+        welderA.call { fx.impact(welderA.x + 28f * density, chest() * 0.75f, 1f, 0.5f, Color.parseColor("#FFF59D")) }
+        smith.wait(0.3f); smith.play(SAnim.HAMMER, 2.4f, SEmote.NONE)
+        smith.call { fx.impact(smith.x + 24f * density, chest() * 0.9f, 1f, 0.9f, Color.parseColor("#FFB74D")) }
+        welderB.wait(0.6f); welderB.play(SAnim.WELD, 2.6f, SEmote.NONE)
+        welderB.call { fx.burst(welderB.x + 28f * density, chest() * 0.75f, Color.parseColor("#FFD54F"), 0.8f) }
+        kid.play(SAnim.PEER, 1.6f, SEmote.NONE)
+        kid.play(SAnim.HOIST, 1.6f, SEmote.NONE)
+        kid.call { fx.dustCloud(kid.x, 0.6f) }
+        boss.play(SAnim.CLAP, 1.6f, SEmote.NONE)
+        boss.call { fx.rays(boss.x, chest() * 1.4f, gold, 0.7f) }
+        welderA.play(SAnim.STRETCH, 1.4f, SEmote.NONE)
+        welderB.play(SAnim.THUMBS, 1.2f, SEmote.NONE)
+        smith.play(SAnim.BOW, 1.2f, SEmote.NONE)
+        kid.play(SAnim.CHEER, 1.4f, SEmote.NONE)
+    }
+
+    /** مهرجان المجداف: مجدّفان يدفعان مجذافيهما، وراقصة فلامنكو وعازف طبلة على الضفة، وطفل يرقص ثم يهلّل. */
+    private fun scenePaddleFestival(sh: List<StickActor>) {
+        val o = sh.sortedBy { it.x }
+        val paddlerA = o[0]; val paddlerB = o[1]; val dancer = o[2]; val drummer = o[3]; val kid = o[4]
+        val spots = listOf(0.08f, 0.28f, 0.50f, 0.70f, 0.90f).map { f -> lo() + (hi() - lo()) * f }
+        listOf(paddlerA, paddlerB, dancer, drummer, kid).forEachIndexed { i, a -> a.go(spots[i]) }
+        listOf(paddlerA, paddlerB, dancer, drummer, kid).forEach { it.wait(0.25f); it.face(hi()) }
+        paddlerA.play(SAnim.PADDLE, 2.6f, SEmote.NONE)
+        paddlerA.call { fx.splash(paddlerA.x + 26f * density, 0.8f, Color.parseColor("#4FC3F7")) }
+        paddlerB.wait(0.4f); paddlerB.play(SAnim.PADDLE, 2.6f, SEmote.NONE)
+        paddlerB.call { fx.splash(paddlerB.x + 26f * density, 0.8f, Color.parseColor("#4FC3F7")) }
+        dancer.play(SAnim.FLAMENCO, 2.8f, SEmote.NONE)
+        dancer.call { fx.dustCloud(dancer.x, 0.7f, Color.parseColor("#F48FB1")) }
+        drummer.wait(0.2f); drummer.play(SAnim.DRUM, 2.6f, SEmote.NONE)
+        drummer.call { fx.shockwave(drummer.x, chest() * 0.9f, 0.6f, Color.parseColor("#FF8A65")) }
+        kid.play(SAnim.TAPDANCE, 2.4f, SEmote.NONE)
+        kid.play(SAnim.CHEER, 1.4f, SEmote.STAR)
+        paddlerA.play(SAnim.THUMBS, 1.2f, SEmote.NONE)
+        paddlerB.play(SAnim.CLAP, 1.4f, SEmote.NONE)
+        dancer.play(SAnim.BOW, 1.2f, SEmote.NONE)
+        dancer.call { fx.rays(dancer.x, chest() * 1.3f, gold, 0.7f) }
     }
 
     fun onDrop(i: Int) {

@@ -66,6 +66,8 @@ enum class SAnim(val front: Boolean = false, val loop: Boolean = true, val snapp
     PLUCK, CARVE, STOKE(false, false, true), SKETCH, SCOUT, CONDUCT,
     // ── دفعة جديدة: منفاخ دراجة وخزّاف ودفع تايتشي وتطيير طائرة ورقية ومسّاحة زجاج ورفع صناديق ──
     PUMP, POTTERY, TAICHI, KITE, SQUEEGEE, STACK,
+    // ── دفعة جديدة: عزف الكمان ومبارزة بالسيف ولحام ورقص فلامنكو وقرع طبلة وتجديف بالمجذاف ──
+    VIOLIN, FENCE(false, false, true), WELD, FLAMENCO, DRUM, PADDLE,
     // ── مكتبة 150 حركة: 30 إيماءة ذراع × 5 وقفات (المنطق في StickMoves.kt) ──
     M001(false, false, true), M002(false, false, true), M003(false, false, true), M004(false, false, true), M005(false, false, true),
     M006(false, false, true), M007(false, false, true), M008(false, false, true), M009(false, false, true), M010(false, false, true),
@@ -1987,6 +1989,82 @@ object StickAnims {
                 p.nHa = 34f * bend * on; p.fHa = 30f * bend * on
                 p.nKb = (10f + 64f * bend) * on; p.fKb = (10f + 60f * bend) * on
                 p.lift = 1.4f * high * on
+            }
+            SAnim.VIOLIN -> { // عزف الكمان: الذراع القريبة تمسك عنق الكمان أمام الكتف والبعيدة تسحب القوس ذهاباً وإياباً والرأس يميل عليه
+                val on = ease(t / 0.24f) * (1f - ease((t - 2.26f) / 0.34f))
+                val hold = ease((t - 0.06f) / 0.26f) * (1f - ease((t - 2.02f) / 0.30f))
+                val bow = w(t, 1.5f)
+                p.lean = (-3f + 3f * bow) * hold * on
+                p.head = (14f + 3f * bow) * hold * on
+                p.rot = 2f * bow * hold * on
+                p.nSa = (80f - 6f * bow) * hold * on; p.nEb = (70f + 8f * bow) * hold * on
+                p.fSa = (58f + 36f * bow) * hold * on; p.fEb = (92f + 34f * bow) * hold * on
+                p.nHa = 6f * hold * on; p.fHa = -6f * hold * on
+                p.nKb = (8f + 5f * max(0f, bow)) * hold * on; p.fKb = (8f + 5f * max(0f, -bow)) * hold * on
+            }
+            SAnim.FENCE -> { // مبارزة: وقفة طويلة بقدم أمامية وركبة مثنية، الذراع القريبة تشير بالسيف والبعيدة مرفوعة خلفاً، ثم صدّ واندفاع
+                val on = ease(t / 0.20f) * (1f - ease((t - 2.04f) / 0.34f))
+                val hold = ease((t - 0.04f) / 0.24f) * (1f - ease((t - 1.80f) / 0.30f))
+                val s = w(t, 0.85f)
+                val thrust = max(0f, s); val parry = max(0f, -s)
+                p.lean = (10f + 8f * thrust - 4f * parry) * hold * on
+                p.head = (-4f - 3f * thrust) * hold * on
+                p.nSa = (88f + 8f * thrust + 34f * parry) * hold * on; p.nEb = (8f - 4f * thrust + 52f * parry) * hold * on
+                p.fSa = (-52f - 10f * thrust) * hold * on; p.fEb = (28f + 8f * thrust) * hold * on
+                p.nHa = (34f + 8f * thrust) * hold * on; p.fHa = (-30f - 6f * thrust) * hold * on
+                p.nKb = (44f + 10f * thrust) * hold * on; p.fKb = 10f * hold * on
+                p.dx = (4f + 5f * thrust) * hold * on
+            }
+            SAnim.WELD -> { // لحام: جثوم منخفض وانحناء أماماً، يد تمسك اللهب قريباً من الأرض والأخرى تسند فوقها، وارتجافة سريعة مع شرر
+                val on = ease(t / 0.22f) * (1f - ease((t - 2.24f) / 0.34f))
+                val hold = ease((t - 0.06f) / 0.26f) * (1f - ease((t - 2.00f) / 0.28f))
+                val jit = w(t, 7.0f); val jit2 = w(t, 5.5f, 0.2f)
+                p.lean = (42f + 2f * jit2) * hold * on
+                p.head = (20f + 2f * jit) * hold * on
+                p.nSa = (46f + 4f * jit) * hold * on; p.nEb = (22f + 4f * jit2) * hold * on
+                p.fSa = (68f + 3f * jit2) * hold * on; p.fEb = (62f + 4f * jit) * hold * on
+                p.nHa = 44f * hold * on; p.fHa = 38f * hold * on
+                p.nKb = (60f + 2f * jit2) * hold * on; p.fKb = 56f * hold * on
+                p.dx = 0.6f * jit * hold * on
+            }
+            SAnim.FLAMENCO -> { // رقص فلامنكو: جسم منتصب وفخور، ذراع مقوّسة فوق الرأس وأخرى جانبية، والقدمان تدقّان الأرض بالتناوب مع التفاف
+                val on = ease(t / 0.24f) * (1f - ease((t - 2.44f) / 0.34f))
+                val hold = ease((t - 0.06f) / 0.26f) * (1f - ease((t - 2.14f) / 0.30f))
+                val step = w(t, 1.8f); val sway = w(t, 0.9f); val armS = w(t, 0.9f, 0.25f)
+                p.lean = (-5f + 4f * sway) * hold * on
+                p.head = (-8f + 4f * sway) * hold * on
+                p.rot = 7f * sway * hold * on
+                p.nSa = (142f + 14f * armS) * hold * on; p.nEb = (66f + 18f * armS) * hold * on
+                p.fSa = (44f + 20f * armS) * hold * on; p.fEb = (96f - 14f * armS) * hold * on
+                p.nHa = (6f + 26f * max(0f, step)) * hold * on; p.fHa = (6f + 26f * max(0f, -step)) * hold * on
+                p.nKb = (10f + 40f * max(0f, -step)) * hold * on; p.fKb = (10f + 40f * max(0f, step)) * hold * on
+                p.lift = 1.8f * abs(step) * hold * on
+            }
+            SAnim.DRUM -> { // قرع الطبلة: وقوف بركبتين تنبضان، الذراعان ترفعان فوق الطبلة وتضربان بالتناوب والرأس يهتز مع الإيقاع
+                val on = ease(t / 0.22f) * (1f - ease((t - 2.24f) / 0.34f))
+                val hold = ease((t - 0.06f) / 0.24f) * (1f - ease((t - 2.00f) / 0.28f))
+                val hit = w(t, 2.2f); val hit2 = w(t, 2.2f, 0.5f); val nod = w(t, 1.1f)
+                p.lean = (10f + 4f * nod) * hold * on
+                p.head = (7f + 5f * nod) * hold * on
+                p.nSa = (76f + 14f * hit) * hold * on; p.nEb = (72f - 30f * hit) * hold * on
+                p.fSa = (76f + 14f * hit2) * hold * on; p.fEb = (72f - 30f * hit2) * hold * on
+                p.nHa = 8f * hold * on; p.fHa = -8f * hold * on
+                p.nKb = (16f + 10f * abs(nod)) * hold * on; p.fKb = (16f + 10f * abs(nod)) * hold * on
+                p.lift = 1.2f * abs(nod) * hold * on
+            }
+            SAnim.PADDLE -> { // تجديف بالمجذاف: ركبتان مثنيتان وجسم مائل، اليدان تمسكان عموداً واحداً تدفعانه أماماً في الماء ثم تسحبانه إلى الخصر والجسم يلتوي
+                val on = ease(t / 0.24f) * (1f - ease((t - 2.24f) / 0.34f))
+                val hold = ease((t - 0.06f) / 0.26f) * (1f - ease((t - 2.00f) / 0.28f))
+                val st = w(t, 0.8f)
+                val dip = max(0f, st); val pull = max(0f, -st)
+                p.lean = (14f + 9f * dip - 6f * pull) * hold * on
+                p.head = (-4f + 5f * pull) * hold * on
+                p.rot = (16f * pull - 8f * dip) * hold * on
+                p.nSa = (74f + 38f * dip - 60f * pull) * hold * on; p.nEb = (22f - 8f * dip + 36f * pull) * hold * on
+                p.fSa = (34f + 38f * dip - 44f * pull) * hold * on; p.fEb = (34f - 10f * dip + 38f * pull) * hold * on
+                p.nHa = (12f + 10f * dip - 8f * pull) * hold * on; p.fHa = (-8f - 8f * pull) * hold * on
+                p.nKb = (26f + 12f * dip) * hold * on; p.fKb = (22f + 10f * pull) * hold * on
+                p.dx = 1.6f * st * hold * on
             }
             else -> {} // مكتبة الحركات تُحسب قبل when
         }
