@@ -68,6 +68,8 @@ enum class SAnim(val front: Boolean = false, val loop: Boolean = true, val snapp
     PUMP, POTTERY, TAICHI, KITE, SQUEEGEE, STACK,
     // ── دفعة جديدة: عزف الكمان ومبارزة بالسيف ولحام ورقص فلامنكو وقرع طبلة وتجديف بالمجذاف ──
     VIOLIN, FENCE(false, false, true), WELD, FLAMENCO, DRUM, PADDLE,
+    // ── دفعة جديدة: رمي الرمح وعزف القيثارة وحلب البقرة والتزلج بالعصي وعزف البوق وجزّ الصوف ──
+    JAVELIN(false, false, true), HARP, MILK, SKI, TRUMPET, SHEAR,
     // ── مكتبة 150 حركة: 30 إيماءة ذراع × 5 وقفات (المنطق في StickMoves.kt) ──
     M001(false, false, true), M002(false, false, true), M003(false, false, true), M004(false, false, true), M005(false, false, true),
     M006(false, false, true), M007(false, false, true), M008(false, false, true), M009(false, false, true), M010(false, false, true),
@@ -2065,6 +2067,86 @@ object StickAnims {
                 p.nHa = (12f + 10f * dip - 8f * pull) * hold * on; p.fHa = (-8f - 8f * pull) * hold * on
                 p.nKb = (26f + 12f * dip) * hold * on; p.fKb = (22f + 10f * pull) * hold * on
                 p.dx = 1.6f * st * hold * on
+            }
+            SAnim.JAVELIN -> { // رمي الرمح: اندفاع بخطوة واسعة، الذراع البعيدة تسحب الرمح خلف الرأس والجسم يلتوي، ثم رمية أمامية بمدّ كامل وذراع متابعة منخفضة
+                val on = ease(t / 0.20f) * (1f - ease((t - 2.04f) / 0.34f))
+                val back = ease((t - 0.08f) / 0.34f) * (1f - ease((t - 0.88f) / 0.10f))
+                val thr = ease((t - 0.88f) / 0.10f) * (1f - ease((t - 1.16f) / 0.22f))
+                val rest = ease((t - 1.22f) / 0.26f) * (1f - ease((t - 1.96f) / 0.30f))
+                p.lean = (-16f * back + 26f * thr + 6f * rest) * on
+                p.head = (4f * back - 8f * thr) * on
+                p.rot = (-16f * back + 22f * thr + 4f * rest) * on
+                p.fSa = (170f * back + 62f * thr + 16f * rest) * on; p.fEb = (22f * back - 2f * thr + 14f * rest) * on
+                p.nSa = (88f * back + 24f * thr + 12f * rest) * on; p.nEb = (8f * back + 12f * thr + 16f * rest) * on
+                p.nHa = (-16f * back + 34f * thr + 10f * rest) * on; p.nKb = (16f + 16f * back + 24f * thr) * on
+                p.fHa = (22f * back - 22f * thr) * on; p.fKb = (12f + 18f * back + 8f * thr) * on
+                p.dx = (3f * thr + 2f * rest) * on
+            }
+            SAnim.HARP -> { // عزف القيثارة: وقوف منتصب يميل قليلاً للخلف والرأس مائل، الذراعان أماماً عالياً والأصابع تنتقل بين الأوتار بالتناوب والجسم يتمايل بلطف
+                val on = ease(t / 0.24f) * (1f - ease((t - 2.26f) / 0.34f))
+                val hold = ease((t - 0.06f) / 0.26f) * (1f - ease((t - 2.02f) / 0.30f))
+                val h1 = w(t, 2.4f); val h2 = w(t, 2.4f, 0.5f); val sway = w(t, 0.7f)
+                p.lean = (-4f + 3f * sway) * hold * on
+                p.head = (10f + 3f * sway) * hold * on
+                p.rot = 5f * sway * hold * on
+                p.nSa = (70f + 9f * h1) * hold * on; p.nEb = (62f - 28f * h1) * hold * on
+                p.fSa = (78f + 9f * h2) * hold * on; p.fEb = (54f - 28f * h2) * hold * on
+                p.nHa = 4f * hold * on; p.fHa = -4f * hold * on
+                p.nKb = (10f + 6f * abs(sway)) * hold * on; p.fKb = (10f + 6f * abs(sway)) * hold * on
+                p.lift = 0.6f * abs(sway) * hold * on
+            }
+            SAnim.MILK -> { // حلب البقرة: جالس على مقعد منخفض يميل أماماً والركبتان مرتفعتان واليدان قرب الركبتين تعصران بالتناوب مع ميل الجذع
+                val on = ease(t / 0.24f) * (1f - ease((t - 2.24f) / 0.34f))
+                val hold = ease((t - 0.06f) / 0.26f) * (1f - ease((t - 2.00f) / 0.30f))
+                val sq = w(t, 1.6f); val sq2 = w(t, 1.6f, 0.5f); val rock = w(t, 0.8f)
+                p.rot = (-16f + 2f * rock) * hold * on
+                p.lean = (20f + 4f * rock) * hold * on
+                p.head = (12f + 2f * sq) * hold * on
+                p.nSa = (58f + 8f * sq) * hold * on; p.nEb = (30f + 22f * sq) * hold * on
+                p.fSa = (58f + 8f * sq2) * hold * on; p.fEb = (30f + 22f * sq2) * hold * on
+                p.nHa = 70f * hold * on; p.fHa = 64f * hold * on
+                p.nKb = (70f + 3f * rock) * hold * on; p.fKb = (66f + 3f * rock) * hold * on
+                p.dx = 0.8f * rock * hold * on
+            }
+            SAnim.SKI -> { // تزلج بالعصي: جثوم أمامي، العصوان تدفعان بالتناوب إلى الخلف والجسم يميل مع الانعطاف وركبتان ممتصّتان
+                val on = ease(t / 0.24f) * (1f - ease((t - 2.44f) / 0.34f))
+                val hold = ease((t - 0.06f) / 0.26f) * (1f - ease((t - 2.14f) / 0.30f))
+                val bank = w(t, 0.9f); val push = w(t, 1.8f)
+                val pN = max(0f, push); val pF = max(0f, -push)
+                p.lean = (30f + 6f * bank) * hold * on
+                p.head = -18f * hold * on
+                p.rot = 8f * bank * hold * on
+                p.nSa = (58f - 34f * pN) * hold * on; p.nEb = (14f + 18f * pN) * hold * on
+                p.fSa = (58f - 34f * pF) * hold * on; p.fEb = (14f + 18f * pF) * hold * on
+                p.nHa = 12f * hold * on; p.fHa = -8f * hold * on
+                p.nKb = (46f + 10f * pN) * hold * on; p.fKb = (46f + 10f * pF) * hold * on
+                p.dx = 4f * bank * hold * on
+                p.lift = 1.0f * abs(bank) * hold * on
+            }
+            SAnim.TRUMPET -> { // عزف البوق: واقف بظهر مائل للخلف وقامة عالية، يد عند الفم والأخرى على الصمامات تهتز، وركبتان ترفعان بالتناوب مع اللحن
+                val on = ease(t / 0.24f) * (1f - ease((t - 2.24f) / 0.34f))
+                val hold = ease((t - 0.06f) / 0.26f) * (1f - ease((t - 2.00f) / 0.30f))
+                val beat = w(t, 1.0f); val pump = w(t, 2.0f)
+                p.lean = (-5f + 3f * beat) * hold * on
+                p.head = (-10f - 3f * pump) * hold * on
+                p.nSa = (62f + 4f * pump) * hold * on; p.nEb = (122f + 6f * pump) * hold * on
+                p.fSa = (78f + 5f * pump) * hold * on; p.fEb = (52f - 12f * pump) * hold * on
+                p.nHa = (10f + 14f * max(0f, pump)) * hold * on; p.nKb = (12f + 26f * max(0f, pump)) * hold * on
+                p.fHa = (10f + 14f * max(0f, -pump)) * hold * on; p.fKb = (12f + 26f * max(0f, -pump)) * hold * on
+                p.lift = 1.2f * abs(beat) * hold * on
+            }
+            SAnim.SHEAR -> { // جزّ الصوف: انحناء أمامي، الذراعان تنفتحان وتنغلقان أماماً كالمقصّ، وخطوات جانبية قصيرة والركبتان مثنيتان
+                val on = ease(t / 0.24f) * (1f - ease((t - 2.24f) / 0.34f))
+                val hold = ease((t - 0.06f) / 0.26f) * (1f - ease((t - 2.00f) / 0.30f))
+                val snip = w(t, 2.2f); val step = w(t, 0.7f)
+                p.lean = (34f + 4f * snip) * hold * on
+                p.head = 10f * hold * on
+                p.nSa = (50f + 18f * snip) * hold * on; p.nEb = (28f - 12f * snip) * hold * on
+                p.fSa = (50f - 18f * snip) * hold * on; p.fEb = (28f + 12f * snip) * hold * on
+                p.nHa = (6f + 16f * max(0f, step)) * hold * on; p.fHa = (6f + 16f * max(0f, -step)) * hold * on
+                p.nKb = (30f + 4f * abs(step)) * hold * on; p.fKb = (30f + 4f * abs(step)) * hold * on
+                p.dx = 3f * step * hold * on
+                p.lift = 1.2f * abs(step) * hold * on
             }
             else -> {} // مكتبة الحركات تُحسب قبل when
         }
